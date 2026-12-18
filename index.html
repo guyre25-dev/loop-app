@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Loop · ניהול</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#161a22;--mu:#6b7280;--br:#e6e8ec;--pk:#E091A8;--pk2:#c9728c;--tq:#2fa8b5;--g:#16a34a;--r:#dc2626;--o:#d97706;--side:#0d0d10}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.45}
+a{color:var(--tq);text-decoration:none}a:hover{text-decoration:underline}
+#login{max-width:380px;margin:90px auto;text-align:center;background:#fff;padding:28px;border-radius:14px;border:1px solid var(--br)}
+#shell{display:none;min-height:100vh}
+aside{position:fixed;top:0;right:0;bottom:0;width:216px;background:var(--side);color:#e8e8ec;padding:18px 12px;overflow:auto}
+aside .logo{font-size:22px;font-weight:800;color:var(--pk);padding:2px 10px 16px;letter-spacing:.5px}
+aside .logo small{display:block;font-size:11px;color:#8b8b95;font-weight:400;letter-spacing:0}
+aside a{display:flex;align-items:center;gap:10px;color:#cfcfd6;padding:9px 12px;border-radius:8px;margin:2px 0;font-size:14px}
+aside a:hover{background:#1b1b21;text-decoration:none}aside a.on{background:var(--pk);color:#1a0b10;font-weight:700}
+aside .sec{font-size:11px;color:#6f6f7a;padding:14px 12px 4px}
+main{margin-right:216px;padding:22px 26px 60px;max-width:1280px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:12px 0 6px}
+.sub{color:var(--mu);margin:0 0 16px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}.top .sp{flex:1}
+.card{background:var(--card);border:1px solid var(--br);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:12px}.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.k{background:var(--card);border:1px solid var(--br);border-radius:12px;padding:14px}.k b{display:block;font-size:26px;margin-top:2px}.k span{color:var(--mu);font-size:12px}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 10px;border-bottom:1px solid var(--br);text-align:right;vertical-align:middle}th{color:var(--mu);font-weight:600;font-size:12px;white-space:nowrap}
+tr.row:hover{background:#fafbfc;cursor:pointer}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-green{background:#dcfce7;color:#166534}.p-red{background:#fee2e2;color:#991b1b}.p-yel{background:#fef3c7;color:#92400e}.p-blue{background:#dbeafe;color:#1e40af}.p-gray{background:#eceef1;color:#454b57}.p-pk{background:#fce7ee;color:#9d2a4a}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--br);background:#fff;border-radius:8px;padding:7px 13px;color:var(--tx)}button:hover{background:#f6f7f9}
+button.p{background:var(--pk);border-color:var(--pk);color:#2a0d16;font-weight:700}button.p:hover{background:var(--pk2)}button.d{color:var(--r);border-color:#f3c4c4}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--br);border-radius:8px;background:#fff;max-width:100%}
+input[type=search],input.w{min-width:240px}textarea{width:100%;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;direction:ltr;text-align:left}
+label{display:block;color:var(--mu);font-size:12px;margin:10px 0 3px}
+.bar{height:8px;background:#eef0f3;border-radius:4px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:var(--tq)}.bar.pk i{background:var(--pk)}
+.flow{position:relative;margin:6px 0}.step{display:flex;gap:12px;align-items:stretch}
+.step .dot{width:30px;display:flex;flex-direction:column;align-items:center}.step .dot b{width:28px;height:28px;border-radius:50%;background:var(--pk);color:#2a0d16;display:flex;align-items:center;justify-content:center;font-size:13px}.step .dot u{flex:1;width:2px;background:var(--br);margin:3px 0}
+.step .body{flex:1;background:#fafbfc;border:1px solid var(--br);border-radius:10px;padding:9px 12px;margin-bottom:8px}.wait{color:var(--tq);font-size:12px;font-weight:600}
+.ins{border-right:4px solid var(--br);padding:9px 12px;margin:8px 0;background:#fafafa;border-radius:8px}.ins.great{border-color:var(--g)}.ins.weak{border-color:var(--o)}.ins.bad{border-color:var(--r)}.ins.info{border-color:var(--tq)}.ins small{color:var(--mu)}
+.mu{color:var(--mu)}.ltr{direction:ltr;unicode-bidi:embed;text-align:left}.tiny{font-size:12px}
+.tl{border-right:2px solid var(--br);margin-right:6px;padding-right:14px}.tl .it{margin:0 0 12px;position:relative}.tl .it:before{content:"";position:absolute;right:-21px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--tq)}
+.tl .it.s:before{background:var(--pk)}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px}
+.empty{padding:28px;text-align:center;color:var(--mu)}
+.toast{position:fixed;left:20px;bottom:20px;background:#111;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:9}.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:8}.modal .box{background:#fff;border-radius:14px;padding:20px;max-width:520px;width:92%}
+iframe.pv{width:100%;height:560px;border:1px solid var(--br);border-radius:10px;background:#fff}
+.heat{display:flex;gap:8px;align-items:center;margin:4px 0}.heat em{font-style:normal;width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left;color:var(--mu);font-size:12px}.heat .bar{flex:1}
+@media(max-width:820px){aside{position:static;width:auto;display:flex;flex-wrap:wrap}main{margin-right:0;padding:14px}.sec{display:none}}
+</style></head><body>
+<div id="login"><h1 style="color:var(--pk)">Loop</h1><p class="mu">מפתח גישה (נשמר רק בדפדפן הזה)</p><input id="key" type="password" placeholder="LOOP_KEY" class="ltr w" style="width:100%"><br><br><button class="p" id="loginBtn" style="width:100%">כניסה</button><p id="err" style="color:var(--r)"></p></div>
+<div id="shell">
+<aside><div class="logo">Loop<small>מערכת דיוור וקורסים</small></div>
+<a href="#/" data-r="home">🏠 ראשי</a>
+<div class="sec">דיוור</div>
+<a href="#/contacts" data-r="contacts">👥 אנשי קשר</a>
+<a href="#/lists" data-r="lists">🗂️ רשימות</a>
+<a href="#/sequences" data-r="sequences">🔁 סדרות</a>
+<a href="#/emails" data-r="emails">✉️ מיילים</a>
+<a href="#/send" data-r="send">📣 שליחה חד-פעמית</a>
+<a href="#/reports" data-r="reports">📊 דוחות והמלצות</a>
+<div class="sec">קורסים</div>
+<a href="#/courses" data-r="courses">🎓 קורסים ותלמידים</a>
+<div class="sec">מערכת</div>
+<a href="#/settings" data-r="settings">⚙️ הגדרות</a>
+<a href="#" id="logout">יציאה</a>
+</aside>
+<main id="view"></main></div>
+<div class="toast" id="toast"></div>
+<script>
+const API='https://eferrdjkebswuzevpqdu.supabase.co/functions/v1/loop-api';
+const LEARN=localStorage.getItem('loop_learn_url')||'learn.html';
+let KEY=localStorage.getItem('loop_key')||'';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=(a,b)=>b?(100*a/b).toFixed(1)+'%':'-';
+const fmt=d=>d?new Date(d).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'-';
+const fmtD=d=>d?new Date(d).toLocaleDateString('he-IL',{timeZone:'Asia/Jerusalem'}):'-';
+function modal(h){const d=document.createElement('div');d.className='modal';d.innerHTML='<div class="box">'+h+'</div>';d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d);return d}
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)};
+async function api(action,body,qs=''){const r=await fetch(API+'?action='+action+qs,{method:body?'POST':'GET',headers:{'x-loop-key':KEY,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===401)throw new Error('401');return r.json()}
+const q=o=>Object.entries(o).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>`&${k}=${encodeURIComponent(v)}`).join('');
+const ST={active:['פעיל','p-green'],unsubscribed:['הוסר','p-gray'],bounced:['חסום/חזר','p-red'],complained:['ספאם','p-red'],draft:['טיוטה','p-gray'],paused:['מושהה','p-yel'],completed:['הסתיים','p-blue'],exited:['יצא','p-gray'],sent:['נשלח','p-green'],dry_run:['דמה','p-yel'],delivered:['נמסר','p-green'],queued:['בתור','p-gray'],failed:['נכשל','p-red'],revoked:['בוטל','p-red']};
+const pill=s=>{const x=ST[s]||[s,'p-gray'];return `<span class="pill ${x[1]}">${esc(x[0])}</span>`};
+const nm=c=>[c.first_name,c.last_name].filter(Boolean).join(' ')||'—';
+function dwait(m,at){if(!m&&!at)return 'מיד';let t='';if(m){const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;t='אחרי '+[d?d+' ימים':'',h?h+' שעות':'',mm?mm+' דקות':''].filter(Boolean).join(' ו')}return t+(at?(t?', ':'')+'בשעה '+at:'')}
+let OV=null;async function overview(force){if(!OV||force)OV=await api('overview');return OV}
+const HP=()=>(location.hash.slice(2)||'').split('?')[0];
+const nav=()=>{const r=HP().split('/')[0]||'home';document.querySelectorAll('aside a[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===(({contact:'contacts',email:'emails',course:'courses'})[r]||r)))};
+const routes={};
+async function route(){nav();const [r,...a]=HP().split('/');const f=routes[r||'home']||routes.home;$('view').innerHTML='<p class="mu">טוען…</p>';try{await f(...a.map(decodeURIComponent))}catch(e){if(e.message==='401'){logout();return}$('view').innerHTML='<div class="card">שגיאה: '+esc(e.message)+'</div>'}}
+function logout(){localStorage.removeItem('loop_key');KEY='';$('shell').style.display='none';$('login').style.display='block'}
+$('logout').onclick=e=>{e.preventDefault();logout()};
+$('loginBtn').onclick=start;$('key').onkeydown=e=>{if(e.key==='Enter')start()};
+async function start(){if($('key').value)KEY=$('key').value.trim();try{const s=await api('settings');if(s.error)throw new Error('401');localStorage.setItem('loop_key',KEY);$('login').style.display='none';$('shell').style.display='block';window.SET=s;route()}catch(e){$('login').style.display='block';$('err').textContent='מפתח שגוי'}}
+window.addEventListener('hashchange',route);
+function pager(p,size,total,fn){const pages=Math.max(1,Math.ceil(total/size));return `<div class="pager"><button ${p<=1?'disabled':''} onclick="${fn}(${p-1})">הקודם ›</button><span class="mu">עמוד ${p} מתוך ${pages} · ${total.toLocaleString('he-IL')} רשומות</span><button ${p>=pages?'disabled':''} onclick="${fn}(${p+1})">‹ הבא</button></div>`}
+const modePill=m=>({dry_run:'<span class="pill p-yel">dry_run · לא נשלח כלום באמת</span>',allowlist:'<span class="pill p-blue">allowlist · רק לכתובות בדיקה</span>',live:'<span class="pill p-green">live · שליחה אמיתית</span>'})[m]||m;
+
+// ---------- ראשי ----------
+routes.home=async()=>{const [o,c,cs]=await Promise.all([overview(true),api('courses'),api('lists')]);const sent=Object.entries(o.sends_by_status).reduce((a,[k,v])=>a+(k==='failed'||k==='queued'?0:v),0);
+$('view').innerHTML=`<div class="top"><div><h1>ראשי</h1><p class="sub">תמונת מצב של כל המערכת</p></div><div class="sp"></div>${modePill(o.mode)}</div>
+<div class="grid g4"><div class="k"><span>אנשי קשר</span><b>${o.contacts.toLocaleString('he-IL')}</b></div><div class="k"><span>בסדרות כרגע</span><b>${o.active_enrollments}</b></div><div class="k"><span>מיילים שנשלחו/דמה</span><b>${sent}</b></div><div class="k"><span>תלמידים פעילים</span><b>${c.courses.reduce((a,x)=>a+(x.stats.students||0),0)}</b></div></div>
+<div class="grid g2" style="margin-top:14px"><div class="card"><h2>מסקנות והמלצות</h2>${o.insights.length?o.insights.slice(0,6).map(i=>`<div class="ins ${i.level}"><b>${esc(i.title)}</b> · <a href="#/email/${i.email_id}">${esc(i.slug)}</a><br>${esc(i.text)}</div>`).join(''):'<div class="empty">עוד אין מספיק נתוני שליחה. ההמלצות יופיעו אחרי שיישלחו מיילים אמיתיים.</div>'}</div>
+<div class="card"><h2>רשימות</h2><table>${cs.lists.map(l=>`<tr class="row" onclick="location.hash='#/contacts?list=${l.slug}'"><td>${esc(l.name)}</td><td class="mu ltr tiny">${esc(l.slug)}</td><td><b>${l.active_members}</b></td></tr>`).join('')}</table></div></div>
+<div class="card"><h2>קורסים</h2><table><tr><th>קורס</th><th>תלמידים</th><th>שיעורים</th><th>סטטוס</th></tr>${c.courses.map(x=>`<tr class="row" onclick="location.hash='#/course/${x.id}'"><td>${esc(x.name)}</td><td>${x.stats.students||0}</td><td>${x.lessons}</td><td>${pill(x.status)}</td></tr>`).join('')}</table></div>`};
+
+// ---------- אנשי קשר ----------
+let CF={q:'',status:'',list:'',course:'',page:1};
+routes.contacts=async()=>{const qs=new URLSearchParams((location.hash.split('?')[1]||''));if(qs.get('list'))CF.list=qs.get('list');if(qs.get('course'))CF.course=qs.get('course');
+const [ls,cs]=await Promise.all([api('lists'),api('courses')]);window._ls=ls.lists;window._cs=cs.courses;
+$('view').innerHTML=`<div class="top"><div><h1>אנשי קשר</h1><p class="sub">חיפוש, סינון לפי רשימה או קורס, ופתיחת כרטיס אישי</p></div></div>
+<div class="card"><div class="top"><input type="search" id="cq" placeholder="חיפוש שם, מייל או טלפון" value="${esc(CF.q)}"><select id="cs"><option value="">כל הסטטוסים</option>${['active','unsubscribed','bounced','complained'].map(s=>`<option value="${s}" ${CF.status===s?'selected':''}>${ST[s][0]}</option>`).join('')}</select>
+<select id="cl"><option value="">כל הרשימות</option>${ls.lists.map(l=>`<option value="${l.slug}" ${CF.list===l.slug?'selected':''}>${esc(l.name)} (${l.active_members})</option>`).join('')}</select>
+<select id="cc"><option value="">כל הקורסים</option>${cs.courses.map(c=>`<option value="${c.slug}" ${CF.course===c.slug?'selected':''}>${esc(c.name)}</option>`).join('')}</select><button onclick="cgo(1)" class="p">חיפוש</button><button onclick="CF={q:'',status:'',list:'',course:'',page:1};location.hash='#/contacts';routes.contacts()">ניקוי</button></div><div id="ct"></div></div>`;
+$('cq').onkeydown=e=>{if(e.key==='Enter')cgo(1)};cgo(CF.page)};
+async function cgo(p){CF={q:$('cq').value,status:$('cs').value,list:$('cl').value,course:$('cc').value,page:p};const d=await api('contacts',null,q({...CF,size:50}));
+$('ct').innerHTML=d.rows.length?`<table><tr><th>שם</th><th>מייל</th><th>טלפון</th><th>סטטוס</th><th>מקור</th><th>נוסף</th></tr>${d.rows.map(r=>`<tr class="row" onclick="location.hash='#/contact/${r.id}'"><td><b>${esc(nm(r))}</b></td><td class="ltr">${esc(r.email)}</td><td class="ltr">${esc(r.phone||'')}</td><td>${pill(r.status)}</td><td class="mu tiny">${esc(r.source||'')}</td><td class="mu tiny">${fmtD(r.created_at)}</td></tr>`).join('')}</table>${pager(d.page,d.size,d.total,'cgo')}`:'<div class="empty">לא נמצאו אנשי קשר</div>'}
+routes.contact=async(id)=>{const d=await api('contact',null,'&id='+id);if(d.error){$('view').innerHTML='<div class="card">לא נמצא</div>';return}const c=d.contact;
+const evTxt=e=>({open:'👁️ פתח',click:'🖱️ לחץ',delivered:'📬 נמסר',bounce:'⚠️ חזר',spam:'🚫 ספאם',unsubscribe:'✋ הסיר'})[e.type]||e.type;
+$('view').innerHTML=`<div class="top"><a href="#/contacts">← כל אנשי הקשר</a></div><div class="top"><div><h1>${esc(nm(c))}</h1><p class="sub ltr" style="margin:0">${esc(c.email)} ${c.phone?' · '+esc(c.phone):''}</p></div><div class="sp"></div>${pill(c.status)}</div>
+<div class="grid g2"><div class="card"><h2>פרטים</h2><label>שם פרטי</label><input id="f1" value="${esc(c.first_name||'')}"><label>שם משפחה</label><input id="f2" value="${esc(c.last_name||'')}"><label>טלפון</label><input id="f3" value="${esc(c.phone||'')}" class="ltr"><br><br><button class="p" onclick="saveContact('${c.id}')">שמירה</button> ${c.status==='active'?`<button class="d" onclick="unsubContact('${c.id}')">הסרה מדיוור</button>`:''}
+<p class="mu tiny">מקור: ${esc(c.source||'—')} · הסכמה: ${esc(c.consent_source||'—')} · נוצר ${fmt(c.created_at)}</p></div>
+<div class="card"><h2>רשימות וסדרות</h2>${d.lists.length?d.lists.map(m=>`<div>${m.removed_at?'<s class="mu">':'<b>'}${esc(m.loop_lists?.name)}${m.removed_at?'</s> <span class="mu tiny">(הוסר '+fmtD(m.removed_at)+')</span>':'</b>'}</div>`).join(''):'<div class="mu">לא ברשימות</div>'}
+<h3>סדרות</h3>${d.enrollments.length?d.enrollments.map(e=>`<div>${esc(e.loop_sequences?.name)} ${pill(e.status)} <span class="mu tiny">מייל ${e.current_position} · הבא: ${fmt(e.next_run_at)}${e.exit_reason?' · '+esc(e.exit_reason):''}</span></div>`).join(''):'<div class="mu">לא בסדרה</div>'}
+<h3>רכישות</h3>${d.conversions.length?d.conversions.map(x=>`<div>${esc(x.kind)} · ₪${x.value||0} <span class="mu tiny">${fmt(x.at)}</span></div>`).join(''):'<div class="mu">אין</div>'}</div></div>
+<div class="card"><h2>קורסים</h2>${d.courses.length?`<table><tr><th>קורס</th><th>סטטוס</th><th>התקדמות (סקולר)</th><th>מקור</th><th>נכנס לאחרונה</th></tr>${d.courses.map(x=>`<tr><td>${esc(x.loop_courses?.name)}</td><td>${pill(x.status)}${x.paid?' <span class="pill p-pk">שולם</span>':''}</td><td>${x.legacy_total?`<span class="ltr">${x.legacy_done} / ${x.legacy_total}</span>`:'—'}</td><td class="mu tiny">${esc(x.source||'')}</td><td class="mu tiny">${fmt(x.last_seen_at)}</td></tr>`).join('')}</table>`:'<div class="mu">לא רשום/ה לקורסים</div>'}</div>
+<div class="card"><h2>מה קרה במיילים (מי עשה מה)</h2>${d.sends.length?`<div class="tl">${d.sends.map(s=>`<div class="it s"><b>${esc(s.loop_emails?.subject||'—')}</b> ${pill(s.status)} <span class="mu tiny">${fmt(s.sent_at||s.queued_at)}</span>${s.error?`<div class="tiny" style="color:var(--r)">${esc(s.error)}</div>`:''}${s.events.filter(e=>!e.bot||e.type!=='click').map(e=>`<div class="tiny mu">${evTxt(e)}${e.bot?' (אוטומטי)':''} · ${fmt(e.at)}${e.url?` · <span class="ltr">${esc(e.url.slice(0,70))}</span>`:''}</div>`).join('')}</div>`).join('')}</div>`:'<div class="mu">עוד לא נשלחו מיילים</div>'}</div>`};
+async function saveContact(id){const r=await api('contact_update',{id,first_name:$('f1').value,last_name:$('f2').value,phone:$('f3').value});toast(r.ok?'נשמר':'שגיאה: '+r.error)}
+async function unsubContact(id){if(!confirm('להסיר את איש הקשר מכל הדיוור?'))return;const r=await api('contact_update',{id,status:'unsubscribed'});toast(r.ok?'הוסר':'שגיאה');routes.contact(id)}
+
+// ---------- רשימות ----------
+routes.lists=async()=>{const d=await api('lists');$('view').innerHTML=`<div class="top"><div><h1>רשימות</h1><p class="sub">לכל נושא: מתעניינים ורוכשים. מעבר לרוכשים קורה אוטומטית בקליטת רכישה.</p></div><div class="sp"></div><button class="p" onclick="newList()">+ רשימה חדשה</button></div><div class="card"><table><tr><th>רשימה</th><th>מזהה</th><th>פעילים</th><th>סה״כ חברים</th><th>יצאו</th></tr>${d.lists.map(l=>`<tr class="row" onclick="location.hash='#/contacts?list=${l.slug}'"><td><b>${esc(l.name)}</b></td><td class="ltr mu tiny">${esc(l.slug)}</td><td><b>${l.active_members}</b></td><td>${l.members}</td><td class="mu">${l.removed}</td></tr>`).join('')}</table></div>`};
+
+async function newList(){const n=prompt('שם הרשימה');if(!n)return;const r=await api('list_create',{name:n});toast(r.ok?'נוצרה':r.error);routes.lists()}
+// ---------- סדרות ----------
+routes.sequences=async()=>{const [d,o]=await Promise.all([api('sequences'),overview()]);const em=new Map(o.emails.map(e=>[e.email_id,e]));window._seq=d.sequences;
+$('view').innerHTML=`<div class="top"><div><h1>סדרות</h1><p class="sub">כל סדרה: מי נכנס, מה נשלח, ומתי. הפעלה אמיתית תלויה במצב השליחה (${modePill(o.mode)})</p></div><div class="sp"></div><button class="p" onclick="newSeq()">+ סדרה חדשה</button></div>
+${d.sequences.filter(s=>!s.slug.startsWith('zz-')).map(s=>`<div class="card"><div class="top"><div><h2 style="margin:0">${esc(s.name)}</h2><span class="mu tiny">מופעל כשמצטרפים לרשימה: <b>${esc(s.trigger_list?.name||'—')}</b></span></div><div class="sp"></div>${pill(s.status)}
+<span class="tiny mu">בסדרה כעת <b>${s.stats.active}</b> · סיימו <b>${s.stats.completed}</b> · יצאו <b>${s.stats.exited}</b></span>
+${s.status!=='active'?`<button class="p" onclick="setSeq('${s.id}','active')">הפעלה</button>`:`<button onclick="setSeq('${s.id}','paused')">השהיה</button>`}${s.status==='active'?`<button onclick="resumeSeq('${s.slug}')">החזרת אנשים באמצע הסדרה</button>`:''}</div>
+<div class="flow">${s.steps.map(st=>{const e=st.email&&em.get(st.email.id);return `<div class="step"><div class="dot"><b>${st.position}</b><u></u></div><div class="body"><div class="wait">⏱ ${dwait(st.delay_minutes,st.at_time)} <button class="tiny" style="padding:1px 8px;margin-right:6px" onclick="editStep('${st.id}',${st.delay_minutes||0},'${st.at_time||''}')">עריכת תזמון</button><button class="tiny d" style="padding:1px 8px" onclick="delStep('${st.id}')">מחיקה</button></div>
+<a href="#/email/${st.email?.id}"><b>${esc(st.email?.subject||'—')}</b></a> <span class="mu tiny ltr">${esc(st.email?.slug||'')}</span>
+${e&&e.sent?`<div class="tiny mu">נשלחו ${e.sent} · פתיחות ${pc(e.opens_unique,e.sent)} · קליקים ${pc(e.clicks_unique,e.sent)}</div>`:''}</div></div>`}).join('')}</div><button onclick="addStep('${s.id}')">+ הוספת שלב</button></div>`).join('')}`};
+async function newSeq(){const [ls]=await Promise.all([api('lists')]);const m=modal(`<h2>סדרה חדשה</h2><label>שם הסדרה</label><input id="ns" style="width:100%"><label>מופעלת כשמצטרפים לרשימה</label><select id="nl" style="width:100%"><option value="">(ללא, אוסיף ידנית)</option>${ls.lists.map(l=>`<option value="${l.slug}">${esc(l.name)}</option>`).join('')}</select><br><br><button class="p" id="nok">יצירה</button> <button onclick="this.closest('.modal').remove()">ביטול</button>`);$('nok').onclick=async()=>{const r=await api('sequence_create',{name:$('ns').value,trigger_list:$('nl').value});m.remove();toast(r.ok?'נוצרה כטיוטה':r.error);routes.sequences()}}
+async function addStep(sid){const es=await api('emails');const m=modal(`<h2>הוספת שלב</h2><label>מייל</label><select id="se" style="width:100%">${es.emails.filter(e=>!e.slug.startsWith('zz-')).map(e=>`<option value="${e.id}">${esc(e.slug)} · ${esc(e.subject.slice(0,40))}</option>`).join('')}</select><label>השהיה בדקות לפני המייל</label><input id="sd" type="number" value="1440" class="ltr"><label>שעה קבועה בשעון ישראל (אופציונלי)</label><input id="sa" placeholder="19:00" class="ltr"><br><br><button class="p" id="sok">הוספה</button> <button onclick="this.closest('.modal').remove()">ביטול</button>`);$('sok').onclick=async()=>{const r=await api('step_add',{sequence_id:sid,email_id:$('se').value,delay_minutes:+$('sd').value,at_time:$('sa').value});m.remove();toast(r.ok?'נוסף':r.error);routes.sequences()}}
+async function delStep(id){if(!confirm('למחוק את השלב?'))return;const r=await api('step_delete',{id});toast(r.ok?'נמחק':r.error);routes.sequences()}
+async function setSeq(id,st){if(st==='active'&&!confirm('להפעיל את הסדרה? מכאן, מי שמצטרף לרשימה ייכנס אליה. (שליחה אמיתית תלויה במצב: '+(window.SET?.mode)+')'))return;const r=await api('sequence_status',{id,status:st});toast(r.ok?(r.note||'עודכן'):r.error);routes.sequences()}
+async function resumeSeq(slug){if(!confirm('להכניס לסדרה את כל מי שהיה באמצע בעת המעבר מרב מסר, עם פיזור על 48 שעות? במצב dry_run לא יישלח מייל אמיתי.'))return;const r=await api('sequence_resume',{slug,spread_hours:48});toast(r.ok?'הוכנסו '+r.enrolled+' אנשים':r.error);routes.sequences()}
+async function editStep(id,m,at){const mm=prompt('השהיה בדקות לפני המייל',m);if(mm===null)return;const tt=prompt('שעה קבועה בשעון ישראל (HH:MM), ריק = בלי',at);if(tt===null)return;const r=await api('step_save',{id,delay_minutes:+mm,at_time:tt||null});toast(r.ok?'נשמר':r.error);routes.sequences()}
+
+// ---------- מיילים ----------
+routes.emails=async()=>{const d=await api('emails');$('view').innerHTML=`<div class="top"><div><h1>מיילים</h1><p class="sub">ספריית כל המיילים. לחיצה פותחת עורך, תצוגה מקדימה ושליחת בדיקה לעצמך.</p></div><div class="sp"></div><button class="p" onclick="newEmail()">+ מייל חדש</button></div><div class="card"><table><tr><th>שם</th><th>נושא</th><th>נשלחו</th><th>פתיחות</th><th>קליקים</th></tr>${d.emails.filter(e=>!e.slug.startsWith('zz-')).map(e=>`<tr class="row" onclick="location.hash='#/email/${e.id}'"><td><b>${esc(e.name)}</b><div class="mu tiny ltr">${esc(e.slug)}</div></td><td>${esc(e.subject)}</td><td>${e.sent}</td><td>${pc(e.opens_unique,e.sent)}</td><td>${pc(e.clicks_unique,e.sent)}</td></tr>`).join('')}</table></div>`};
+routes.email=async(id)=>{const {email:e}=await api('email',null,'&id='+id);window._e=e;
+$('view').innerHTML=`<div class="top"><a href="#/emails">← כל המיילים</a></div><div class="top"><div><h1>${esc(e.name)}</h1><p class="sub ltr" style="margin:0">${esc(e.slug)}</p></div><div class="sp"></div><button onclick="dupEmail('${e.id}')">שכפול לגרסה חדשה</button><button onclick="testEmail('${e.id}')">שליחת בדיקה אליי</button><button class="p" onclick="saveEmail('${e.id}')">שמירה</button></div>
+<div class="grid g2"><div class="card"><label>נושא (המערכת מוסיפה "פרסומת:" אוטומטית)</label><input id="es" style="width:100%" value="${esc(e.subject)}"><label>טקסט מקדים (preheader)</label><input id="ep" style="width:100%" value="${esc(e.preheader||'')}"><label><input type="checkbox" id="ea" ${e.is_ad?'checked':''}> מייל שיווקי (פרסומת)</label><label>HTML (משתנים: {{first_name|ברירת מחדל}} · {{unsubscribe_url}})</label><textarea id="eh" rows="22" oninput="clearTimeout(window._pt);window._pt=setTimeout(prevEmail,500)">${esc(e.html)}</textarea></div>
+<div class="card"><h2>תצוגה מקדימה <span class="mu tiny" id="psub"></span></h2><iframe class="pv" id="pv" sandbox=""></iframe></div></div>`;prevEmail()};
+async function prevEmail(){const r=await api('email_preview',{id:window._e.id,html:$('eh').value,subject:$('es').value});$('psub').textContent=r.subject?'· נושא: '+r.subject:'';$('pv').srcdoc=r.html||''}
+async function saveEmail(id){const r=await api('email_save',{id,subject:$('es').value,preheader:$('ep').value,is_ad:$('ea').checked,html:$('eh').value});toast(r.ok?'נשמר':r.error)}
+async function newEmail(){const n=prompt('שם המייל (לשימוש פנימי)');if(!n)return;const r=await api('email_create',{name:n});if(r.ok)location.hash='#/email/'+r.id;else toast(r.error)}
+async function dupEmail(id){const r=await api('duplicate',{email_id:id});if(r.ok){toast('נוצרה גרסה חדשה');location.hash='#/email/'+r.email.id}else toast(r.error)}
+async function testEmail(id){if(!confirm('לשלוח מייל בדיקה אמיתי לכתובת הבדיקה שלך בלבד ('+(window.SET?.allowlist||[]).join(', ')+')?'))return;toast('שולח…');const r=await api('email_test',{id});toast(r.ok?'נשלח אל '+r.to:'שגיאה: '+r.error)}
+
+// ---------- שליחה חד-פעמית ----------
+routes.send=async()=>{const [es,ls]=await Promise.all([api('emails'),api('lists')]);const now=new Date(Date.now()+10*60000);const loc=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+$('view').innerHTML=`<div class="top"><div><h1>שליחה חד-פעמית</h1><p class="sub">שולחים מייל אחד לכל הרשימה, בזמן שבוחרים. כמו "שליחת הודעה" ברב מסר.</p></div><div class="sp"></div>${modePill(window.SET?.mode)}</div>
+<div class="card" style="max-width:640px"><label>מייל</label><select id="ce" style="width:100%">${es.emails.filter(e=>!e.slug.startsWith('zz-')).map(e=>`<option value="${e.id}">${esc(e.slug)} · ${esc(e.subject.slice(0,50))}</option>`).join('')}</select>
+<label>לרשימה</label><select id="cl2" style="width:100%">${ls.lists.filter(l=>!l.slug.startsWith('zz-')).map(l=>`<option value="${l.slug}">${esc(l.name)} (${l.active_members} פעילים)</option>`).join('')}</select>
+<label>מתי (שעון הדפדפן)</label><input type="datetime-local" id="cw" value="${loc}"><label>שם פנימי לשליחה</label><input id="cn2" style="width:100%" placeholder="למשל: מבצע שישי"><br><br>
+<button class="p" onclick="makeCamp()">תזמון שליחה</button><p class="tiny mu">המערכת שולחת רק בחלון המותר (07:00-21:30, לא בשבת), מדלגת על מוסרים וחסומים, ולא חורגת ממגבלת Brevo היומית. במצב dry_run שום מייל לא יוצא באמת.</p></div>`};
+async function makeCamp(){const n=$('cn2').value||'שליחה חד-פעמית';if(!confirm('לתזמן את השליחה? מצב מערכת: '+(window.SET?.mode)))return;const r=await api('campaign_create',{name:n,email_id:$('ce').value,list:$('cl2').value,send_at:new Date($('cw').value).toISOString()});toast(r.ok?'תוזמנה שליחה ל-'+r.recipients+' נמענים':r.error);if(r.ok)location.hash='#/sequences'}
+// ---------- דוחות ----------
+routes.reports=async()=>{const o=await overview(true);const es=o.emails.sort((a,b)=>b.sent-a.sent);
+$('view').innerHTML=`<div class="top"><div><h1>דוחות והמלצות</h1><p class="sub">כל מייל: מי פתח, מי לחץ ועל מה. "עומק" מחושב לפי הקישור הרחוק ביותר שנלחץ, כי אי אפשר לדעת גלילה בתוך מייל.</p></div></div>
+<div class="card"><h2>מסקנות והמלצות</h2>${o.insights.length?o.insights.map(i=>`<div class="ins ${i.level}"><b>${esc(i.title)}</b> · <a href="#/report/${i.email_id}">${esc(i.slug)}</a> <small>(מדגם ${i.sample})</small><br>${esc(i.text)}</div>`).join(''):'<div class="empty">אין עדיין נתונים. ברגע שיישלחו מיילים אמיתיים, כאן יופיעו המלצות כמו "המייל הזה חלש, תשפר" ו"המייל הזה מצוין, תשכפל".</div>'}</div>
+<div class="card"><h2>ביצועי מיילים</h2>${es.length?`<table><tr><th>מייל</th><th>נשלחו</th><th>פתיחות</th><th>קליקים</th><th>הסרות</th><th>חזרו</th><th>רכישות</th><th>הכנסה</th></tr>${es.map(e=>`<tr class="row" onclick="location.hash='#/report/${e.email_id}'"><td><b>${esc(e.slug)}</b><div class="tiny mu">${esc(e.subject||'')}</div></td><td>${e.sent}</td><td>${pc(e.opens_unique,e.sent)}</td><td>${pc(e.clicks_unique,e.sent)}</td><td>${pc(e.unsubs,e.sent)}</td><td>${pc(e.bounces,e.sent)}</td><td>${e.conversions}</td><td>₪${e.revenue}</td></tr>`).join('')}</table>`:'<div class="empty">עוד לא נשלחו מיילים</div>'}</div>`};
+routes.report=async(id)=>{const [o,r]=await Promise.all([overview(),api('email_recipients',null,'&id='+id)]);const e=o.emails.find(x=>x.email_id===id)||{};
+const maxc=Math.max(1,...(e.links||[]).map(l=>l.clickers));
+$('view').innerHTML=`<div class="top"><a href="#/reports">← כל הדוחות</a></div><div class="top"><div><h1>${esc(e.slug||'דוח מייל')}</h1><p class="sub">${esc(e.subject||'')}</p></div><div class="sp"></div><a class="btn" href="#/email/${id}">לעריכת המייל</a></div>
+<div class="grid g4"><div class="k"><span>נשלחו</span><b>${e.sent||0}</b></div><div class="k"><span>פתיחות</span><b>${pc(e.opens_unique,e.sent)}</b></div><div class="k"><span>קליקים</span><b>${pc(e.clicks_unique,e.sent)}</b></div><div class="k"><span>הסרות</span><b>${e.unsubs||0}</b></div></div>
+<div class="grid g2" style="margin-top:14px"><div class="card"><h2>לאן לחצו (מפת חום)</h2>${(e.links||[]).length?e.links.map(l=>`<div class="heat"><span>#${l.idx}</span><em>${esc(l.url)}</em><div class="bar"><i style="width:${100*l.clickers/maxc}%"></i></div><b>${l.clickers}</b></div>`).join(''):'<div class="mu">אין קישורים</div>'}
+<h3>עומק קריאה (לפי הקישור הרחוק ביותר)</h3><div class="tiny">התחלה ${e.depth?.first||0} · אמצע ${e.depth?.mid||0} · סוף ${e.depth?.last||0}</div></div>
+<div class="card"><h2>המלצות למייל הזה</h2>${o.insights.filter(i=>i.email_id===id).map(i=>`<div class="ins ${i.level}"><b>${esc(i.title)}</b><br>${esc(i.text)}</div>`).join('')||'<div class="mu">אין המלצות עדיין</div>'}</div></div>
+<div class="card"><h2>מי עשה מה</h2>${r.rows&&r.rows.length?`<table><tr><th>נמען</th><th>נשלח</th><th>פתח</th><th>קליקים</th><th>עד קישור</th><th>הסיר</th></tr>${r.rows.map(x=>`<tr class="row" onclick="location.hash='#/contact/${x.contact_id}'"><td><b>${esc(x.name||'—')}</b><div class="tiny mu ltr">${esc(x.email)}</div></td><td class="tiny">${fmt(x.sent_at)} ${pill(x.status)}</td><td>${x.opens?'✓ '+x.opens:'—'}</td><td>${x.clicks||'—'}</td><td>${x.furthest_link?'#'+x.furthest_link:'—'}</td><td>${x.unsub?'✋':''}</td></tr>`).join('')}</table>`:'<div class="empty">אף אחד עוד לא קיבל את המייל הזה</div>'}</div>`};
+
+// ---------- קורסים ----------
+let SF={q:'',page:1};
+routes.courses=async()=>{const d=await api('courses');$('view').innerHTML=`<div class="top"><div><h1>קורסים ותלמידים</h1><p class="sub">הקורסים עברו מסקולר. כל תלמיד/ה מקבלים קישור אישי בלי סיסמה.</p></div></div><div class="grid g2">${d.courses.map(c=>`<div class="card" style="cursor:pointer" onclick="location.hash='#/course/${c.id}'"><div class="top"><h2 style="margin:0">${esc(c.name)}</h2><div class="sp"></div>${pill(c.status)}</div><div class="grid" style="grid-template-columns:repeat(3,1fr)"><div><span class="mu tiny">תלמידים</span><br><b style="font-size:22px">${c.stats.students||0}</b></div><div><span class="mu tiny">שיעורים</span><br><b style="font-size:22px">${c.lessons}</b></div><div><span class="mu tiny">התחילו</span><br><b style="font-size:22px">${c.stats.started||0}</b></div></div><div class="tiny mu" style="margin-top:8px">${c.access_mode==='paid'?'בתשלום ₪'+c.price:c.access_mode==='list'?'גישה דרך רשימה':'חופשי'}${c.grant_lists.length?' · רשימות שנותנות גישה: '+c.grant_lists.join(', '):''}</div></div>`).join('')}</div>`};
+routes.course=async(id)=>{SF={q:'',page:1};const d=await api('course',null,'&id='+id);const c=d.course;window._c=c;
+$('view').innerHTML=`<div class="top"><a href="#/courses">← כל הקורסים</a></div><div class="top"><div><h1>${esc(c.name)}</h1><p class="sub ltr" style="margin:0">${esc(c.slug)}</p></div><div class="sp"></div>${pill(c.status)}<button onclick="toggleCourse('${c.id}','${c.status==='active'?'draft':'active'}')">${c.status==='active'?'העברה לטיוטה':'פרסום'}</button></div>
+<div class="grid g2"><div class="card"><h2>שיעורים (${d.lessons.length})</h2><table>${d.lessons.map(l=>`<tr><td>${l.position}</td><td>${esc(l.title)}<div class="tiny mu ltr">${l.video_id?'youtube: '+esc(l.video_id):'אין וידאו'}</div></td><td class="tiny">${l.files.map(f=>'📎 '+esc(f.name)).join('<br>')}</td></tr>`).join('')}</table></div>
+<div class="card"><h2>הוספת תלמיד/ה ידנית</h2><label>מייל</label><input id="ge" class="ltr w"><label>שם פרטי</label><input id="gn"><br><br><button class="p" onclick="grantStu('${c.id}')">מתן גישה לקורס</button><p class="tiny mu">רכישה דרך המערכת (קארדקום) נותנת גישה אוטומטית ברגע שהמייל נכנס לרשימת הרוכשים של הקורס.</p>
+<h3>הגדרות</h3><div class="tiny">רשימות שנותנות גישה: <b>${c.grant_lists.join(', ')||'אין (גישה ידנית בלבד)'}</b></div><div class="tiny mu">רשימות המקור ברב מסר: ${c.legacy_rm_lists.join(', ')||'—'}</div></div></div>
+<div class="card"><div class="top"><h2 style="margin:0">תלמידים</h2><div class="sp"></div><input type="search" id="sq" placeholder="חיפוש שם, מייל, טלפון"><button onclick="stu(1)">חיפוש</button></div><div id="st"></div></div>`;$('sq').onkeydown=e=>{if(e.key==='Enter')stu(1)};stu(1)};
+async function stu(p){const d=await api('students',null,q({course:window._c.id,q:$('sq').value,page:p,size:50}));
+$('st').innerHTML=d.rows.length?`<table><tr><th>תלמיד/ה</th><th>מייל</th><th>טלפון</th><th>הצטרף</th><th>התקדמות</th><th>נכנס/ה במערכת החדשה</th><th></th></tr>${d.rows.map(r=>{const t=r.legacy_total||0,dn=Math.max(r.legacy_done||0,r.new_done);return `<tr><td><b>${esc(nm(r.contact))}</b> ${r.status==='revoked'?pill('revoked'):''}${r.paid?' <span class="pill p-pk">שולם</span>':''}</td><td class="ltr tiny">${esc(r.contact.email)}</td><td class="ltr tiny">${esc(r.contact.phone||'')}</td><td class="tiny">${fmtD(r.joined_at)}</td><td style="min-width:110px"><div class="bar pk"><i style="width:${t?100*dn/t:0}%"></i></div><span class="tiny mu ltr">${dn} / ${t||'—'}</span></td><td class="tiny">${fmt(r.last_seen_at)}</td><td style="white-space:nowrap"><button class="tiny" onclick="copyLink('${r.id}')">קישור אישי</button> <button class="tiny d" onclick="revokeStu('${r.id}','${r.status}')">${r.status==='revoked'?'החזרה':'ביטול'}</button></td></tr>`}).join('')}</table>${pager(d.page,d.size,d.total,'stu')}`:'<div class="empty">אין תלמידים</div>'}
+async function copyLink(id){const r=await api('student_link',{id});const base=localStorage.getItem('loop_learn_url')||new URL('learn/',location.href).href.replace(/\/$/,'');const u=base+'/?t='+r.token;try{await navigator.clipboard.writeText(u);toast('הקישור הועתק')}catch{prompt('הקישור האישי',u)}}
+async function revokeStu(id,st){const r=await api('revoke',{id,status:st==='revoked'?'active':'revoked'});toast(r.ok?'עודכן':r.error);stu(1)}
+async function grantStu(cid){const r=await api('grant',{course_id:cid,email:$('ge').value,first_name:$('gn').value});toast(r.ok?'ניתנה גישה':r.error);if(r.ok){$('ge').value='';stu(1)}}
+async function toggleCourse(id,st){if(st==='draft'&&!confirm('העברה לטיוטה תחסום כניסת תלמידים לקורס. להמשיך?'))return;const r=await api('course_save',{id,status:st});toast(r.ok?'עודכן':r.error);routes.course(id)}
+
+// ---------- הגדרות ----------
+routes.settings=async()=>{const s=await api('settings');$('view').innerHTML=`<div class="top"><div><h1>הגדרות</h1><p class="sub">מצב מערכת ושליחה</p></div></div><div class="card"><table><tr><td>מצב שליחה</td><td>${modePill(s.mode)}</td></tr><tr><td>כתובות בדיקה מותרות</td><td class="ltr">${s.allowlist.join(', ')||'—'}</td></tr><tr><td>שולח</td><td class="ltr">${esc(s.from)}</td></tr><tr><td>חלון שליחה</td><td>${esc(s.send_window)}</td></tr><tr><td>הרצת סדרות</td><td>${esc(s.cron)}</td></tr><tr><td>מגבלת Brevo חינמי</td><td>${s.brevo_daily_limit} מיילים ליום</td></tr><tr><td>כתובות חסומות/מוסרות</td><td>${s.suppression}</td></tr></table><p class="tiny mu">שינוי מצב השליחה (dry_run, allowlist, live) נעשה בנפרד ובאישור מפורש בלבד.</p></div>
+<div class="card"><h2>כתובת אזור התלמידים</h2><p class="tiny mu">הכתובת שאליה מפנים הקישורים האישיים. נשמרת בדפדפן הזה.</p><input id="lu" class="ltr w" style="width:100%" placeholder="https://..." value="${esc(localStorage.getItem('loop_learn_url')||'')}"><br><br><button onclick="localStorage.setItem('loop_learn_url',$('lu').value.trim());toast('נשמר')">שמירה</button></div>`};
+
+if(KEY)start();else{$('login').style.display='block'}
+</script></body></html>

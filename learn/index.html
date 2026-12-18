@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>הקורסים שלי · בייקידס</title>
+<style>
+:root{--bg:#000;--card:#111114;--card2:#18181c;--br:#26262c;--tx:#f0f0f0;--mu:#9a9aa5;--pk:#E091A8;--tq:#5BC0CB}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5;-webkit-text-size-adjust:100%}
+a{color:var(--tq)}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--br);position:sticky;top:0;background:#000d;backdrop-filter:blur(8px);z-index:5;flex-wrap:wrap}
+.brand{font-weight:800;color:var(--pk);font-size:20px}.hi{color:var(--mu);font-size:14px}.sp{flex:1}
+select{font:inherit;background:var(--card2);color:var(--tx);border:1px solid var(--br);border-radius:10px;padding:8px 12px;max-width:100%}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;max-width:1240px;margin:0 auto;padding:18px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;padding:12px}}
+.player{aspect-ratio:16/9;background:#000;border:1px solid var(--br);border-radius:14px;overflow:hidden}.player iframe,.player div{width:100%;height:100%;border:0}
+h1{font-size:22px;margin:14px 0 4px}.meta{color:var(--mu);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--br);background:var(--card2);color:var(--tx);border-radius:10px;padding:10px 16px;text-decoration:none;display:inline-block}
+button.p{background:var(--pk);border-color:var(--pk);color:#2a0d16;font-weight:700}button.done{background:#10331f;border-color:#1c6b3d;color:#7ee2a8}
+.card{background:var(--card);border:1px solid var(--br);border-radius:14px;padding:14px}
+.bar{height:8px;background:#26262c;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pk),var(--tq))}
+.les{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;cursor:pointer;border:1px solid transparent}.les:hover{background:var(--card2)}.les.on{background:var(--card2);border-color:var(--pk)}
+.les b{width:26px;height:26px;border-radius:50%;background:#26262c;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}.les.d b{background:#1c6b3d;color:#fff}
+.files a{display:flex;gap:8px;align-items:center;padding:10px 12px;margin:6px 0;background:var(--card2);border:1px solid var(--br);border-radius:10px;text-decoration:none;color:var(--tx)}
+#login{max-width:420px;margin:12vh auto;text-align:center;padding:24px}#login input{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--br);background:var(--card2);color:var(--tx);margin:12px 0;direction:ltr}
+.empty{color:var(--mu);padding:30px;text-align:center}
+.legacy{font-size:13px;color:var(--mu);margin-top:6px}
+</style></head><body>
+<div id="login" style="display:none"><div class="brand" style="font-size:28px">בייקידס</div><h2>הכניסה לקורסים שלי</h2><p class="meta">הקלידו את המייל שאיתו נרשמתם ונשלח אליכם קישור אישי לכניסה, בלי סיסמה.</p><input id="em" type="email" placeholder="your@email.com" autocomplete="email"><button class="p" id="send" style="width:100%">שלחו לי קישור</button><p id="msg" class="meta"></p></div>
+<div id="app" style="display:none">
+<header><span class="brand">בייקידס</span><span class="hi" id="hi"></span><span class="sp"></span><select id="cs"></select></header>
+<div class="wrap"><section><div class="player" id="pl"><div id="yt"></div></div><h1 id="lt"></h1><div class="meta" id="lm"></div>
+<div class="row"><button id="prev">‹ השיעור הקודם</button><button class="p" id="done">סימון כהושלם</button><button id="next">השיעור הבא ›</button></div>
+<div class="files card" id="fl" style="display:none"><b>קבצים להורדה</b><div id="fls"></div></div></section>
+<aside class="card"><div style="font-weight:700" id="cn"></div><div class="bar" style="margin:10px 0 4px"><i id="pb" style="width:0"></i></div><div class="meta" id="pt"></div><div class="legacy" id="lg"></div><div id="ls" style="margin-top:10px"></div></aside></div></div>
+<script>
+const API='https://eferrdjkebswuzevpqdu.supabase.co/functions/v1/loop-learn';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let T=new URLSearchParams(location.search).get('t')||localStorage.getItem('learn_t')||'',D=null,cur=0,player=null,ytReady=false;
+const COURSE=new URLSearchParams(location.search).get('course')||'';
+async function get(t,course){const r=await fetch(API+'?action=me&t='+encodeURIComponent(t)+(course?'&course='+encodeURIComponent(course):''));if(!r.ok)throw new Error('invalid');return r.json()}
+async function boot(){if(!T){$('login').style.display='block';return}
+try{D=await get(T,COURSE);T=D.course.token;localStorage.setItem('learn_t',T);history.replaceState(null,'',location.pathname+'?t='+T)}catch{localStorage.removeItem('learn_t');T='';$('login').style.display='block';$('msg').textContent='הקישור לא תקין או שפג תוקפו. אפשר לבקש קישור חדש למייל.';return}
+$('login').style.display='none';$('app').style.display='block';render();
+const first=D.lessons.findIndex(l=>!l.done);openLesson(first<0?0:first,false)}
+function render(){$('hi').textContent=D.student.first_name?('שלום '+D.student.first_name):'';
+$('cs').innerHTML=D.courses.map(c=>`<option value="${c.token}" ${c.slug===D.course.slug?'selected':''}>${esc(c.name)}</option>`).join('');$('cs').style.display=D.courses.length>1?'':'none';$('cs').onchange=async e=>{T=e.target.value;D=await get(T);T=D.course.token;localStorage.setItem('learn_t',T);history.replaceState(null,'',location.pathname+'?t='+T);render();openLesson(Math.max(0,D.lessons.findIndex(l=>!l.done)),false)};
+$('cn').textContent=D.course.name;list()}
+function list(){const n=D.lessons.length,d=D.lessons.filter(l=>l.done).length;$('pb').style.width=(n?100*d/n:0)+'%';$('pt').textContent=d+' מתוך '+n+' שיעורים הושלמו';
+$('lg').textContent=(D.course.legacy_done>0&&d===0)?'לפי הרישום הקודם שלכם הושלמו '+D.course.legacy_done+' שיעורים. מכאן ההתקדמות נשמרת כאן.':'';
+$('ls').innerHTML=D.lessons.map((l,i)=>`<div class="les ${i===cur?'on':''} ${l.done?'d':''}" data-i="${i}"><b>${l.done?'✓':l.position}</b><span>${esc(l.title)}</span></div>`).join('');
+document.querySelectorAll('.les').forEach(e=>e.onclick=()=>openLesson(+e.dataset.i,true))}
+function openLesson(i,scroll){cur=i;const l=D.lessons[i];if(!l)return;$('lt').textContent=l.title;$('lm').textContent='שיעור '+l.position+' מתוך '+D.lessons.length;
+$('done').className=l.done?'done':'p';$('done').textContent=l.done?'✓ הושלם (לחצו לביטול)':'סימון כהושלם';
+$('prev').disabled=i===0;$('next').disabled=i===D.lessons.length-1;
+const f=l.files||[];$('fl').style.display=f.length?'':'none';$('fls').innerHTML=f.map(x=>`<a href="${API}?action=file&t=${T}&f=${x.id}" target="_blank" rel="noopener">📎 <span>${esc(x.name)}</span></a>`).join('');
+mountVideo(l);list();if(scroll)window.scrollTo({top:0,behavior:'smooth'})}
+function mountVideo(l){const box=$('pl');if(!l.video_id){box.innerHTML='<div class="empty">אין וידאו בשיעור הזה</div>';return}
+box.innerHTML='<div id="yt"></div>';
+const mk=()=>{player=new YT.Player('yt',{videoId:l.video_id,playerVars:{rel:0,modestbranding:1,playsinline:1},events:{onStateChange:e=>{if(e.data===0)mark(true)}}})};
+if(window.YT&&YT.Player)mk();else{window._ytq=mk;if(!document.getElementById('ytapi')){const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}}}
+window.onYouTubeIframeAPIReady=()=>{if(window._ytq)window._ytq()};
+async function mark(done){const l=D.lessons[cur];if(done&&l.done)return;l.done=done;list();$('done').className=l.done?'done':'p';$('done').textContent=l.done?'✓ הושלם (לחצו לביטול)':'סימון כהושלם';
+fetch(API+'?action=progress',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:T,lesson_id:l.id,done})}).catch(()=>{})}
+$('done').onclick=()=>mark(!D.lessons[cur].done);$('prev').onclick=()=>openLesson(cur-1,true);$('next').onclick=()=>openLesson(cur+1,true);
+$('send').onclick=async()=>{const email=$('em').value.trim();if(!email)return;$('send').disabled=true;try{const r=await fetch(API+'?action=login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email})}).then(r=>r.json());$('msg').textContent=r.message||'נשלח.'}catch{$('msg').textContent='שגיאה, נסו שוב.'}$('send').disabled=false};
+boot();
+</script></body></html>
