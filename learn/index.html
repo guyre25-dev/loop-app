@@ -24,15 +24,19 @@ button.p{background:var(--pk);border-color:var(--pk);color:#2a0d16;font-weight:7
 #login{max-width:420px;margin:12vh auto;text-align:center;padding:24px}#login input{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--br);background:var(--card2);color:var(--tx);margin:12px 0;direction:ltr}
 .empty{color:var(--mu);padding:30px;text-align:center}
 .legacy{font-size:13px;color:var(--mu);margin-top:6px}
+.skip{position:absolute;right:8px;top:-60px;background:var(--pk);color:#2a0d16;padding:10px 14px;border-radius:8px;z-index:20;font-weight:700}.skip:focus{top:8px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 button:focus-visible,a:focus-visible,.les:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2fa8b5;outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}
 </style></head><body>
-<div id="login" style="display:none"><div class="brand" style="font-size:28px">בייקידס</div><h2>הכניסה לקורסים שלי</h2><p class="meta">הקלידו את המייל שאיתו נרשמתם ונשלח אליכם קישור אישי לכניסה, בלי סיסמה.</p><input id="em" type="email" placeholder="your@email.com" autocomplete="email"><button class="p" id="send" style="width:100%">שלחו לי קישור</button><p id="msg" class="meta"></p></div>
+<div id="login" style="display:none"><div class="brand" style="font-size:28px">בייקידס</div><h2>הכניסה לקורסים שלי</h2><p class="meta">הקלידו את המייל שאיתו נרשמתם ונשלח אליכם קישור אישי לכניסה, בלי סיסמה.</p><label for="em" style="display:block;text-align:right;font-size:14px">כתובת המייל</label><input id="em" type="email" placeholder="your@email.com" autocomplete="email" inputmode="email"><button class="p" id="send" style="width:100%">שלחו לי קישור</button><p id="msg" class="meta" role="status" aria-live="polite"></p></div>
 <div id="app" style="display:none">
+<a href="#main" class="skip">דלגו לתוכן</a>
 <header><span class="brand">בייקידס</span><span class="hi" id="hi"></span><span class="sp"></span><select id="cs"></select></header>
-<div class="wrap"><section><div class="player" id="pl"><div id="yt"></div></div><h1 id="lt"></h1><div class="meta" id="lm"></div>
+<div class="wrap"><section id="main" tabindex="-1" aria-label="השיעור"><div class="player" id="pl" role="region" aria-label="נגן וידאו"><div id="yt"></div></div><h1 id="lt"></h1><div class="meta" id="lm"></div>
 <div class="row"><button id="prev">‹ השיעור הקודם</button><button class="p" id="done">סימון כהושלם</button><button id="next">השיעור הבא ›</button></div>
 <div class="files card" id="fl" style="display:none"><b>קבצים להורדה</b><div id="fls"></div></div></section>
-<aside class="card"><div style="font-weight:700" id="cn"></div><div class="bar" style="margin:10px 0 4px"><i id="pb" style="width:0"></i></div><div class="meta" id="pt"></div><div class="legacy" id="lg"></div><div id="ls" style="margin-top:10px"></div></aside></div></div>
+<aside class="card" aria-label="רשימת שיעורים"><div style="font-weight:700" id="cn"></div><div class="bar" style="margin:10px 0 4px"><i id="pb" style="width:0"></i></div><div class="meta" id="pt" role="status" aria-live="polite"></div><div class="legacy" id="lg"></div><div id="ls" style="margin-top:10px"></div></aside></div></div>
+<footer style="max-width:1240px;margin:8px auto 28px;padding:0 18px;color:var(--mu);font-size:13px"><a href="accessibility/">הצהרת נגישות</a> · בעיה בכניסה או בנגישות? <a href="mailto:info@marselrevivo.com">info@marselrevivo.com</a></footer>
 <script>
 const API='https://eferrdjkebswuzevpqdu.supabase.co/functions/v1/loop-learn';
 const $=id=>document.getElementById(id);
@@ -51,14 +55,14 @@ function list(){const n=D.lessons.length,d=D.lessons.filter(l=>l.done).length;$(
 $('lg').textContent=(D.course.legacy_done>0&&d===0)?'לפי הרישום הקודם שלכם הושלמו '+D.course.legacy_done+' שיעורים. מכאן ההתקדמות נשמרת כאן.':'';
 $('ls').innerHTML=D.lessons.map((l,i)=>`<div class="les ${i===cur?'on':''} ${l.done?'d':''}" data-i="${i}" role="button" tabindex="0" aria-current="${i===cur}"><b>${l.done?'✓':l.position}</b><span>${esc(l.title)}</span></div>`).join('');
 document.querySelectorAll('.les').forEach(e=>{e.onclick=()=>openLesson(+e.dataset.i,true);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();openLesson(+e.dataset.i,true)}}})}
-function openLesson(i,scroll){cur=i;const l=D.lessons[i];if(!l)return;$('lt').textContent=l.title;$('lm').textContent='שיעור '+l.position+' מתוך '+D.lessons.length;
+function openLesson(i,scroll){cur=i;const l=D.lessons[i];if(!l)return;$('lt').textContent=l.title;$('lm').innerHTML='שיעור '+l.position+' מתוך '+D.lessons.length+(l.video_id?' · <a href="https://www.youtube.com/watch?v='+encodeURIComponent(l.video_id)+'" target="_blank" rel="noopener">הסרטון לא נטען? פתחו ביוטיוב</a>':'');
 $('done').className=l.done?'done':'p';$('done').textContent=l.done?'✓ הושלם (לחצו לביטול)':'סימון כהושלם';
 $('prev').disabled=i===0;$('next').disabled=i===D.lessons.length-1;
-const f=l.files||[];$('fl').style.display=f.length?'':'none';$('fls').innerHTML=f.map(x=>`<a href="${API}?action=file&t=${T}&f=${x.id}" target="_blank" rel="noopener">📎 <span>${esc(x.name)}</span></a>`).join('');
-mountVideo(l);list();if(scroll)window.scrollTo({top:0,behavior:'smooth'})}
+const f=l.files||[];$('fl').style.display=f.length?'':'none';$('fls').innerHTML=f.map(x=>`<a href="${API}?action=file&t=${T}&f=${x.id}" target="_blank" rel="noopener">📎 <span>${esc(x.name)}</span><span class="meta"> (נפתח בחלון חדש)</span></a>`).join('');
+mountVideo(l);list();if(scroll)window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('main').focus({preventScroll:true})}
 function mountVideo(l){const box=$('pl');if(!l.video_id){box.innerHTML='<div class="empty">אין וידאו בשיעור הזה</div>';return}
 box.innerHTML='<div id="yt"></div>';
-const mk=()=>{player=new YT.Player('yt',{videoId:l.video_id,playerVars:{rel:0,modestbranding:1,playsinline:1},events:{onStateChange:e=>{if(e.data===0)mark(true)}}})};
+const mk=()=>{player=new YT.Player('yt',{videoId:l.video_id,playerVars:{rel:0,modestbranding:1,playsinline:1,hl:'he',cc_lang_pref:'he'},events:{onStateChange:e=>{if(e.data===0)mark(true)}}})};
 if(window.YT&&YT.Player)mk();else{window._ytq=mk;if(!document.getElementById('ytapi')){const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}}}
 window.onYouTubeIframeAPIReady=()=>{if(window._ytq)window._ytq()};
 async function mark(done){const l=D.lessons[cur];if(done&&l.done)return;l.done=done;list();$('done').className=l.done?'done':'p';$('done').textContent=l.done?'✓ הושלם (לחצו לביטול)':'סימון כהושלם';

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>הרשמה</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:#fff;color:#161a22;line-height:1.5;font-size:16px}
+main{max-width:460px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 14px}label{display:block;font-weight:600;margin:12px 0 4px;font-size:15px}
+input[type=text],input[type=email],input[type=tel]{width:100%;font:inherit;padding:12px;border:1px solid #9aa0aa;border-radius:10px}
+input:focus-visible,button:focus-visible{outline:3px solid #2fa8b5;outline-offset:2px}
+.c{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;margin-top:16px}.c input{margin-top:4px;width:20px;height:20px;flex:none}
+button{font:inherit;width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:#c9728c;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.6}
+#msg{margin-top:14px;min-height:1.4em;font-weight:600}#msg.err{color:#b91c1c}#msg.ok{color:#166534}
+.hp{position:absolute;right:-9999px;width:1px;height:1px;overflow:hidden}
+.mu{color:#555;font-size:13px;margin-top:16px}
+</style></head><body><main>
+<h1 id="ttl">הרשמה</h1>
+<form id="f" novalidate>
+<div id="nm"><label for="fn">שם פרטי</label><input id="fn" type="text" autocomplete="given-name"></div>
+<label for="em">מייל</label><input id="em" type="email" autocomplete="email" inputmode="email" required aria-required="true" dir="ltr">
+<div id="ph" style="display:none"><label for="tel">טלפון</label><input id="tel" type="tel" autocomplete="tel" dir="ltr"></div>
+<div class="hp" aria-hidden="true"><label for="hp">אל תמלאו שדה זה</label><input id="hp" type="text" tabindex="-1" autocomplete="off"></div>
+<label class="c" for="cn"><input id="cn" type="checkbox" required aria-required="true"><span id="ct"></span></label>
+<button id="go" type="submit">להרשמה</button>
+<p id="msg" role="status" aria-live="polite"></p>
+</form>
+<p class="mu">ניתן להסיר את עצמכם בכל עת בלחיצה על "להסרה" בכל מייל.</p>
+</main>
+<script>
+const API='https://eferrdjkebswuzevpqdu.supabase.co/functions/v1/loop-form';
+const $=id=>document.getElementById(id);const slug=new URLSearchParams(location.search).get('f')||'';let F=null;
+const utm={};for(const k of ['utm_source','utm_medium','utm_campaign','utm_content']){const v=new URLSearchParams(location.search).get(k);if(v)utm[k]=v}
+(async()=>{try{const r=await fetch(API+'?slug='+encodeURIComponent(slug));if(!r.ok)throw 0;F=(await r.json()).form}catch{$('msg').className='err';$('msg').textContent='הטופס לא זמין כרגע.';$('go').disabled=true;return}
+$('ttl').textContent=F.title||'הרשמה';document.title=F.title||'הרשמה';$('ct').textContent=F.consent_text;$('go').textContent=F.button;$('nm').style.display=F.ask_name?'':'none';$('ph').style.display=F.ask_phone?'':'none'})();
+$('f').onsubmit=async e=>{e.preventDefault();const m=$('msg');m.className='';m.textContent='';
+if(!/^\S+@\S+\.\S{2,}$/.test($('em').value.trim())){m.className='err';m.textContent='נא להזין כתובת מייל תקינה';$('em').focus();return}
+if(!$('cn').checked){m.className='err';m.textContent='יש לאשר את קבלת הדיוור כדי להירשם';$('cn').focus();return}
+$('go').disabled=true;try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug,email:$('em').value.trim(),first_name:$('fn').value.trim(),phone:$('tel').value.trim(),consent:true,hp:$('hp').value,utm})});const d=await r.json();
+if(!r.ok||!d.ok)throw new Error(d.error||'שגיאה');m.className='ok';m.textContent=d.message||'תודה! נרשמתם.';$('f').querySelectorAll('input').forEach(i=>i.disabled=true);if(d.redirect&&window.top===window)setTimeout(()=>location.href=d.redirect,1200)}
+catch(err){m.className='err';m.textContent=err.message||'שגיאה, נסו שוב';$('go').disabled=false}};
+</script></body></html>
