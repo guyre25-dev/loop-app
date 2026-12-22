@@ -19,6 +19,8 @@ async function init(){
     const r=await fetch(API+encodeURIComponent(t)+'?json=1');const d=await r.json();
     if(!d.ok){show('<h1>הקישור לא תקין</h1><p>אפשר להסיר את עצמכם גם בתשובה למייל שקיבלתם.</p>');return}
     if(d.status!=='active'){show('<h1 class="ok">כבר הוסרתם מהרשימה</h1><p>לא יישלחו אליכם מיילים שיווקיים.</p>');return}
+    const doIt=async()=>{try{const x=await fetch(API+encodeURIComponent(t)+'?json=1',{method:'POST'});const y=await x.json();if(!y.ok)throw 0;show('<h1 class="ok">הוסרתם מהרשימה</h1><p>לא יישלחו אליכם יותר מיילים שיווקיים. עשוי לקחת עד כמה דקות עד שזה נכנס לתוקף.</p>')}catch{show('<h1 class="err">משהו השתבש</h1><p>נסו שוב בעוד רגע, או השיבו למייל וכתבו "הסרה".</p><button onclick="location.reload()">נסו שוב</button>')}};
+    if(!navigator.webdriver){show('<h1>מסירים אתכם מהרשימה…</h1>');doIt();return}
     show('<h1>להסיר אתכם מרשימת התפוצה?</h1><p>הכתובת <bdi dir="ltr">'+d.email.replace(/[<>&"]/g,'')+'</bdi></p><button id="go">כן, הסירו אותי</button><p style="font-size:13px;margin-top:18px">שינוי דעה? פשוט סגרו את הדף.</p>');
     document.getElementById('go').onclick=async e=>{e.target.disabled=true;try{const x=await fetch(API+encodeURIComponent(t)+'?json=1',{method:'POST'});const y=await x.json();if(!y.ok)throw 0;show('<h1 class="ok">הוסרתם מהרשימה</h1><p>לא יישלחו אליכם יותר מיילים שיווקיים. עשוי לקחת עד כמה דקות עד שזה נכנס לתוקף.</p>')}catch{e.target.disabled=false;show('<h1 class="err">משהו השתבש</h1><p>נסו שוב בעוד רגע, או השיבו למייל וכתבו "הסרה".</p><button onclick="location.reload()">נסו שוב</button>')}};
   }catch{show('<h1 class="err">אין חיבור כרגע</h1><p>נסו שוב בעוד רגע.</p><button onclick="location.reload()">נסו שוב</button>')}
