@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="he" dir="rtl"><head>
+<meta name="referrer" content="origin"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>הקורסים שלי · בייקידס · Loop Academy</title>
 <style>
@@ -26,13 +27,14 @@ button.p{background:var(--pk);border-color:var(--pk);color:#2a0d16;font-weight:7
 .legacy{font-size:13px;color:var(--mu);margin-top:6px}
 .skip{position:absolute;right:8px;top:-60px;background:var(--pk);color:#2a0d16;padding:10px 14px;border-radius:8px;z-index:20;font-weight:700}.skip:focus{top:8px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-button:focus-visible,a:focus-visible,.les:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2fa8b5;outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,.les:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2fa8b5;outline-offset:2px}#main:focus{outline:none}button:disabled{opacity:.45;cursor:not-allowed}
 </style></head><body>
-<div id="gate" style="display:none;max-width:420px;margin:12vh auto;text-align:center;padding:24px"><div class="brand" style="font-size:28px">בייקידס</div><h2>עוד רגע וממשיכים</h2><p class="meta">כדי לוודא שהקישור שלכם, הקלידו את כתובת המייל שאיתה נרשמתם לקורס.</p><label for="ge" style="display:block;text-align:right;font-size:14px">כתובת המייל</label><input id="ge" type="email" placeholder="your@email.com" autocomplete="email" inputmode="email" style="width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--br);background:var(--card2);color:var(--tx);margin:12px 0;direction:ltr"><button class="p" id="gsend" style="width:100%">כניסה לקורס</button><p id="gmsg" class="meta" role="status" aria-live="polite"></p></div>
+<div id="gate" style="display:none;max-width:420px;margin:12vh auto;text-align:center;padding:24px"><div class="brand" style="font-size:28px">בייקידס</div><h2>עוד רגע וממשיכים</h2><p class="meta">כדי לוודא שהקישור שלכם, הקלידו את כתובת המייל שאיתה נרשמתם לקורס.</p><label for="ge" style="display:block;text-align:right;font-size:14px">כתובת המייל</label><input id="ge" type="email" placeholder="your@email.com" autocomplete="email" inputmode="email" style="width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--br);background:var(--card2);color:var(--tx);margin:12px 0;direction:ltr"><button class="p" id="gsend" style="width:100%">כניסה לקורס</button><p id="gmsg" class="meta" role="status" aria-live="polite"></p><p class="meta"><a href="#" id="glogin">לא זוכרים באיזה מייל נרשמתם? שלחו לי קישור למייל</a></p></div>
 <div id="login" style="display:none"><div class="brand" style="font-size:28px">בייקידס</div><h2>הכניסה לקורסים שלי</h2><p class="meta">הקלידו את המייל שאיתו נרשמתם ונשלח אליכם קישור אישי לכניסה, בלי סיסמה.</p><label for="em" style="display:block;text-align:right;font-size:14px">כתובת המייל</label><input id="em" type="email" placeholder="your@email.com" autocomplete="email" inputmode="email"><button class="p" id="send" style="width:100%">שלחו לי קישור</button><p id="msg" class="meta" role="status" aria-live="polite"></p></div>
 <div id="app" style="display:none">
+<div id="ld" class="meta" style="text-align:center;margin-top:20vh" role="status">טוענים...</div>
 <a href="#main" class="skip">דלגו לתוכן</a>
-<header><span class="brand">בייקידס</span><span class="hi" id="hi"></span><span class="sp"></span><select id="cs"></select></header>
+<header><span class="brand">בייקידס</span><span class="hi" id="hi"></span><span class="sp"></span><select id="cs" aria-label="בחירת קורס"></select></header>
 <div class="wrap"><section id="main" tabindex="-1" aria-label="השיעור"><div class="player" id="pl" role="region" aria-label="נגן וידאו"><div id="yt"></div></div><h1 id="lt"></h1><div class="meta" id="lm"></div>
 <div class="row"><button id="prev">‹ השיעור הקודם</button><button class="p" id="done">סימון כהושלם</button><button id="next">השיעור הבא ›</button></div>
 <div class="files card" id="fl" style="display:none"><b>קבצים להורדה</b><div id="fls"></div></div></section>
@@ -42,17 +44,19 @@ button:focus-visible,a:focus-visible,.les:focus-visible,input:focus-visible,sele
 const API='https://eferrdjkebswuzevpqdu.supabase.co/functions/v1/loop-learn';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let T=new URLSearchParams(location.search).get('t')||localStorage.getItem('learn_t')||'',D=null,cur=0,player=null,ytReady=false;
+const LS={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};let TY=false;
+let T=new URLSearchParams(location.search).get('t')||LS.get('learn_t')||'',D=null,cur=0,player=null,ytReady=false;
 const COURSE=new URLSearchParams(location.search).get('course')||'';
-let E=localStorage.getItem('learn_e')||'',V=new URLSearchParams(location.search).get('v')||'';
+let E=LS.get('learn_e')||'',V=new URLSearchParams(location.search).get('v')||'';
 const auth=()=>'&e='+encodeURIComponent(E)+'&v='+encodeURIComponent(V);
 async function get(t,course){let r;try{r=await fetch(API+'?action=me&t='+encodeURIComponent(t)+(course?'&course='+encodeURIComponent(course):'')+auth())}catch{throw Object.assign(new Error('offline'),{kind:'net'})}if(r.status===401){const j=await r.json().catch(()=>({}));throw Object.assign(new Error('invalid'),{kind:j.error==='email'?'email':'auth'})}if(!r.ok)throw Object.assign(new Error('server'),{kind:'net'});return r.json()}
-async function boot(){if(!T){$('login').style.display='block';return}
-try{D=await get(T,COURSE);T=D.course.token;E=D.student.email||E;localStorage.setItem('learn_t',T);localStorage.setItem('learn_e',E);V='';history.replaceState(null,'',location.pathname+'?t='+T)}catch(e){if(e.kind==='email'){$('gate').style.display='block';$('login').style.display='none';if(E){$('gmsg').textContent='המייל לא תואם לקישור הזה. נסו שוב.';localStorage.removeItem('learn_e');E=''}return}if(e.kind==='auth'){localStorage.removeItem('learn_t');T='';$('login').style.display='block';$('msg').textContent='הקישור לא תקין או שהגישה לקורס הסתיימה. אפשר לבקש קישור חדש למייל.'}else{$('login').style.display='block';$('msg').innerHTML='אין חיבור כרגע. הכניסה שלכם שמורה. <button type="button" onclick="location.reload()">נסו שוב</button>'}return}
+async function boot(){try{await boot0()}finally{const l=$('ld');if(l)l.style.display='none'}}
+async function boot0(){if(!T){$('login').style.display='block';return}
+try{D=await get(T,COURSE);T=D.course.token;E=D.student.email||E;LS.set('learn_t',T);LS.set('learn_e',E);V='';history.replaceState(null,'',location.pathname+'?t='+T)}catch(e){if(e.kind==='email'){$('gate').style.display='block';$('login').style.display='none';if(TY){$('gmsg').textContent='המייל הזה לא רשום בקורס. נסו את הכתובת שאליה קיבלתם את ההודעה.';$('gmsg').style.color='#ff8a8a'}LS.del('learn_e');E='';TY=false;setTimeout(()=>$('ge').focus(),50);return}if(e.kind==='auth'){LS.del('learn_t');T='';$('login').style.display='block';$('msg').textContent='הקישור לא תקין או שהגישה לקורס הסתיימה. אפשר לבקש קישור חדש למייל.'}else{$('login').style.display='block';$('msg').innerHTML='אין חיבור כרגע. הכניסה שלכם שמורה. <button type="button" onclick="location.reload()">נסו שוב</button>'}return}
 $('login').style.display='none';$('gate').style.display='none';$('app').style.display='block';render();
 const first=D.lessons.findIndex(l=>!l.done);openLesson(first<0?0:first,false)}
 function render(){$('hi').textContent=D.student.first_name?('שלום '+D.student.first_name):'';
-$('cs').innerHTML=D.courses.map(c=>`<option value="${c.token}" ${c.slug===D.course.slug?'selected':''}>${esc(c.name)}</option>`).join('');$('cs').style.display=D.courses.length>1?'':'none';$('cs').onchange=async e=>{T=e.target.value;D=await get(T);T=D.course.token;localStorage.setItem('learn_t',T);history.replaceState(null,'',location.pathname+'?t='+T);render();openLesson(Math.max(0,D.lessons.findIndex(l=>!l.done)),false)};
+$('cs').innerHTML=D.courses.map(c=>`<option value="${c.token}" ${c.slug===D.course.slug?'selected':''}>${esc(c.name)}</option>`).join('');$('cs').style.display=D.courses.length>1?'':'none';$('cs').onchange=async e=>{T=e.target.value;D=await get(T);T=D.course.token;LS.set('learn_t',T);history.replaceState(null,'',location.pathname+'?t='+T);render();openLesson(Math.max(0,D.lessons.findIndex(l=>!l.done)),false)};
 $('cn').textContent=D.course.name;list()}
 function list(){const n=D.lessons.length,d=D.lessons.filter(l=>l.done).length;$('pb').style.width=(n?100*d/n:0)+'%';$('pt').textContent=d+' מתוך '+n+' שיעורים הושלמו';
 $('lg').textContent=(D.course.legacy_done>0&&d===0)?'לפי הרישום הקודם שלכם הושלמו '+D.course.legacy_done+' שיעורים. מכאן ההתקדמות נשמרת כאן.':'';
@@ -72,7 +76,8 @@ async function mark(done){const l=D.lessons[cur];if(done&&l.done)return;l.done=d
 fetch(API+'?action=progress',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:T,lesson_id:l.id,done,e:E,v:V})}).then(r=>{if(!r.ok)throw 0}).catch(()=>{l.done=!done;list();$('done').className=l.done?'done':'p';$('done').textContent=l.done?'✓ הושלם (לחצו לביטול)':'סימון כהושלם';alert('לא הצלחנו לשמור את ההתקדמות. בדקו את החיבור ונסו שוב.')})}
 $('done').onclick=()=>mark(!D.lessons[cur].done);$('prev').onclick=()=>openLesson(cur-1,true);$('next').onclick=()=>openLesson(cur+1,true);
 $('send').onclick=async()=>{const email=$('em').value.trim();if(!email)return;$('send').disabled=true;try{const r=await fetch(API+'?action=login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email})}).then(r=>r.json());$('msg').textContent=r.message||'נשלח.'}catch{$('msg').textContent='שגיאה, נסו שוב.'}$('send').disabled=false};
-$('gsend').onclick=()=>{const v=$('ge').value.trim();if(!v)return;E=v;$('gmsg').textContent='';boot()};
+$('gsend').onclick=()=>{const v=$('ge').value.trim();const m=$('gmsg');m.style.color='';if(!v){m.textContent='צריך להקליד את כתובת המייל.';m.style.color='#ff8a8a';return}if(!/^\S+@\S+\.\S+$/.test(v)){m.textContent='כתובת המייל לא נראית תקינה.';m.style.color='#ff8a8a';return}E=v;TY=true;m.textContent='בודקים...';boot()};
+$('glogin').onclick=e=>{e.preventDefault();$('gate').style.display='none';$('login').style.display='block'};
 $('ge').onkeydown=e=>{if(e.key==='Enter')$('gsend').click()};
 boot();
 </script></body></html>
