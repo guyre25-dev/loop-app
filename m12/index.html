@@ -37,7 +37,7 @@ const app=document.getElementById("app");let state=null;
 const E=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function load(){
   if(!DEMO&&!/^\d{4}-\d{2}-\d{2}$/.test(d)){app.innerHTML='<div class="msg">הקישור לא תקין. בקשו קישור חדש ממרסל</div>';return}
-  if(DEMO){state={found:true,open:true,title:"יום ראשון, 02.05",slots:[{id:1,label:"16:00 עד 18:30",seats:[1,2,3,4,5,6].map(n=>({n,name:n<=2?["נועם","מאיה"][n-1]:""}))},{id:2,label:"18:30 עד 20:30",seats:[1,2,3,4,5,6].map(n=>({n,name:n===1?"איתי":""}))}],children:[{k:"a",name:"דניאל"},{k:"b",name:"שירה"},{k:"c",name:"אורי"},{k:"d",name:"תמר"}]};render();return}
+  if(DEMO){state={found:true,open:true,title:"יום ראשון, 02.05",slots:[{id:1,label:"16:00 עד 18:30",seats:[1,2,3,4,5,6].map(n=>({n,name:n<=2?["נועם כהן","מאיה לוי"][n-1]:""}))},{id:2,label:"18:30 עד 20:30",seats:[1,2,3,4,5,6].map(n=>({n,name:n===1?"איתי ברק":""}))}],children:[{k:"a",name:"דניאל אברהם"},{k:"b",name:"שירה מזרחי"},{k:"c",name:"אורי פרידמן"},{k:"d",name:"תמר דהן"}]};render();return}
   try{const r=await fetch(API+"?d="+d);state=await r.json()}catch(e){app.innerHTML='<div class="msg">לא הצלחנו לטעון. נסו שוב בעוד רגע</div>';return}
   render();
 }
