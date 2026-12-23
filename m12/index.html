@@ -32,11 +32,12 @@ button.sec{background:#e8eef0}
 <main id="app"><div class="msg">רגע, טוען…</div></main>
 <script>
 const API="https://eferrdjkebswuzevpqdu.supabase.co/functions/v1/loop-m12";
-const d=new URLSearchParams(location.search).get("d")||"";
+const Q=new URLSearchParams(location.search),d=Q.get("d")||"",DEMO=Q.get("demo")==="1";
 const app=document.getElementById("app");let state=null;
 const E=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function load(){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){app.innerHTML='<div class="msg">הקישור לא תקין. בקשו קישור חדש ממרסל</div>';return}
+  if(!DEMO&&!/^\d{4}-\d{2}-\d{2}$/.test(d)){app.innerHTML='<div class="msg">הקישור לא תקין. בקשו קישור חדש ממרסל</div>';return}
+  if(DEMO){state={found:true,open:true,title:"יום ראשון, 02.05",slots:[{id:1,label:"16:00 עד 18:30",seats:[1,2,3,4,5,6].map(n=>({n,name:n<=2?["נועם","מאיה"][n-1]:""}))},{id:2,label:"18:30 עד 20:30",seats:[1,2,3,4,5,6].map(n=>({n,name:n===1?"איתי":""}))}],children:[{k:"a",name:"דניאל"},{k:"b",name:"שירה"},{k:"c",name:"אורי"},{k:"d",name:"תמר"}]};render();return}
   try{const r=await fetch(API+"?d="+d);state=await r.json()}catch(e){app.innerHTML='<div class="msg">לא הצלחנו לטעון. נסו שוב בעוד רגע</div>';return}
   render();
 }
@@ -65,6 +66,7 @@ function pick(slot,seat){
   el.onclick=ev=>{if(ev.target===el)el.remove()};
   el.querySelectorAll("button[data-k]").forEach(b=>b.onclick=async()=>{
     el.querySelectorAll("button").forEach(x=>x.disabled=true);
+    if(DEMO){el.remove();app.innerHTML='<div class="ok"><h2>נרשמתם 🩵</h2><p>'+E(b.textContent)+' והורה אחד<br>יום ראשון, 02.05<br>16:00 עד 18:30</p><p>שלחנו לכם אישור בווטסאפ ובמייל</p><p style="color:#999;font-size:13px">(דוגמה בלבד, שום דבר לא נשמר)</p></div>';window.scrollTo(0,0);return}
     try{
       const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({d,slot,seat,k:b.dataset.k})});const j=await r.json();
       if(r.ok&&j.ok){el.remove();app.innerHTML='<div class="ok"><h2>נרשמתם 🩵</h2><p>'+E(j.name)+' והורה אחד<br>'+E(j.when)+'<br>'+E(j.label)+'</p><p>שלחנו לכם אישור בווטסאפ ובמייל</p></div>';window.scrollTo(0,0);return}
