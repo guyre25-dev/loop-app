@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>בקשת ביקורת, בחירת משפחות</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:#f2f9fa;color:#161a22;line-height:1.5;font-size:17px}
+header{background:#000;color:#fff;text-align:center;padding:14px;font-weight:700;letter-spacing:1px;font-size:20px}
+.hero{background:#5bc0cb;color:#000;text-align:center;padding:20px 18px}
+.hero small{display:block;font-size:14px;margin-bottom:4px}
+.hero h1{margin:0;font-size:24px;line-height:1.3}
+main{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+.note{text-align:center;margin:0 0 14px;font-size:16px}
+.tools{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+label.row{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #d9eef1;border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+label.row.off{opacity:.55;cursor:default}
+input[type=checkbox]{width:24px;height:24px;flex:none;margin-top:2px;accent-color:#0f7f8c}
+.p{font-weight:700}.k{font-size:15px;color:#445}.s{font-size:13px;color:#0f7f8c}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;background:#5bc0cb;color:#000;font-weight:700;padding:10px 18px;min-height:44px}
+button.sec{background:#e8eef0}
+button:disabled{opacity:.5}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #d9eef1;padding:12px 16px;text-align:center}
+.bar button{width:100%;max-width:520px;font-size:18px;min-height:52px}
+.msg{text-align:center;padding:30px 10px;font-size:18px}
+.ok{background:#eaf8fa;border:1px solid #5bc0cb;border-radius:16px;padding:22px;text-align:center}
+</style></head><body>
+<header>בייקידס</header>
+<div class="hero"><small id="coh"></small><h1>בקשת ביקורת אחרי מפגש 10</h1></div>
+<main id="app"><div class="msg">רגע, טוען…</div></main>
+<div class="bar" id="bar" hidden><button id="go"></button></div>
+<script>
+const API="https://eferrdjkebswuzevpqdu.supabase.co/functions/v1/loop-review";
+const Q=new URLSearchParams(location.search),d=Q.get("d")||"",s=Q.get("s")||"",DEMO=Q.get("demo")==="1";
+const app=document.getElementById("app"),bar=document.getElementById("bar"),go=document.getElementById("go");
+const E=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let fams=[];
+function count(){return app.querySelectorAll("input:checked:not(:disabled)").length}
+function upd(){const n=count();go.disabled=!n;go.textContent=n?("לשלוח ל-"+n+" משפחות"):"לא סומנה אף משפחה"}
+function render(){
+  document.getElementById("coh").textContent="מחזור "+cohort;
+  const anySel=fams.some(f=>f.selected&&!f.sent);
+  let h='<p class="note">מסמנים מי מקבל את הבקשה (וואטסאפ ומייל). מי שנטש או לא סיים, מורידים לו את הוי</p><div class="tools"><button class="sec" id="all">סימון הכל</button><button class="sec" id="none">ניקוי</button></div>';
+  fams.forEach((f,i)=>{
+    const on=f.sent?false:(anySel?f.selected:true);
+    h+='<label class="row'+(f.sent?' off':'')+'"><input type="checkbox" data-i="'+i+'"'+(on?' checked':'')+(f.sent?' disabled':'')+'><div><div class="p">'+E(f.kids.join(" ו"))+'</div><div class="k">הורה: '+E(f.parent)+'</div>'+(f.sent?'<div class="s">נשלח ✓</div>':(!f.hasPhone&&!f.hasEmail?'<div class="s">אין טלפון ואין מייל</div>':''))+'</div></label>';
+  });
+  app.innerHTML=h;bar.hidden=false;
+  app.querySelectorAll("input").forEach(x=>x.onchange=upd);
+  document.getElementById("all").onclick=()=>{app.querySelectorAll("input:not(:disabled)").forEach(x=>x.checked=true);upd()};
+  document.getElementById("none").onclick=()=>{app.querySelectorAll("input:not(:disabled)").forEach(x=>x.checked=false);upd()};
+  upd();
+}
+let cohort="";
+async function load(){
+  if(DEMO){cohort="07.02.2027";fams=[{hk:"1",parent:"דנה כהן",kids:["נועם כהן"],sent:false,selected:false,hasPhone:true,hasEmail:true},{hk:"2",parent:"רונית לוי",kids:["מאיה לוי","תמר לוי"],sent:false,selected:false,hasPhone:true,hasEmail:true},{hk:"3",parent:"יעל ברק",kids:["איתי ברק"],sent:false,selected:false,hasPhone:true,hasEmail:false},{hk:"4",parent:"מיכל אברהם",kids:["דניאל אברהם"],sent:true,selected:true,hasPhone:true,hasEmail:true}];render();return}
+  try{const r=await fetch(API+"?d="+encodeURIComponent(d)+"&s="+encodeURIComponent(s));const j=await r.json();if(!r.ok||!j.found){app.innerHTML='<div class="msg">הקישור לא תקין</div>';return}cohort=j.cohort;fams=j.families}catch(e){app.innerHTML='<div class="msg">לא הצלחנו לטעון, נסה שוב</div>';return}
+  if(!fams.length){app.innerHTML='<div class="msg">אין משפחות במחזור הזה</div>';return}
+  render();
+}
+go.onclick=async()=>{
+  const keys=[...app.querySelectorAll("input:checked:not(:disabled)")].map(x=>fams[+x.dataset.i].hk);
+  if(!keys.length)return;
+  if(!confirm("לשלוח בקשת ביקורת ל-"+keys.length+" משפחות?"))return;
+  go.disabled=true;
+  if(DEMO){bar.hidden=true;app.innerHTML='<div class="ok"><h2>נשמר 🩵</h2><p>(דוגמה בלבד, שום דבר לא נשלח)</p></div>';return}
+  try{const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({d,s,keys})});const j=await r.json();
+    if(r.ok&&j.ok){bar.hidden=true;app.innerHTML='<div class="ok"><h2>נשמר 🩵</h2><p>הבקשה תישלח ל-'+j.count+' משפחות בתוך חצי שעה, בשעות היום</p></div>';window.scrollTo(0,0);return}
+    alert(j.error||"שגיאה, נסה שוב")}catch(e){alert("שגיאת רשת, נסה שוב")}
+  go.disabled=false;upd();
+};
+load();
+</script></body></html>
