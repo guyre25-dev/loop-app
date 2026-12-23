@@ -29,7 +29,7 @@ button:disabled{opacity:.5}
 <div class="bar" id="bar" hidden><button id="go"></button></div>
 <script>
 const API="https://eferrdjkebswuzevpqdu.supabase.co/functions/v1/loop-review";
-const Q=new URLSearchParams(location.search),d=Q.get("d")||"",s=Q.get("s")||"",DEMO=Q.get("demo")==="1";
+const Q=new URLSearchParams(location.search),d=Q.get("d")||"",s=Q.get("s")||"",DEMO=Q.get("demo")==="1",SIM=Q.get("sim")==="1";
 const app=document.getElementById("app"),bar=document.getElementById("bar"),go=document.getElementById("go");
 const E=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let fams=[];
@@ -52,7 +52,7 @@ function render(){
 let cohort="";
 async function load(){
   if(DEMO){cohort="07.02.2027";fams=[{hk:"1",parent:"דנה כהן",kids:["נועם כהן"],sent:false,selected:false,hasPhone:true,hasEmail:true},{hk:"2",parent:"רונית לוי",kids:["מאיה לוי","תמר לוי"],sent:false,selected:false,hasPhone:true,hasEmail:true},{hk:"3",parent:"יעל ברק",kids:["איתי ברק"],sent:false,selected:false,hasPhone:true,hasEmail:false},{hk:"4",parent:"מיכל אברהם",kids:["דניאל אברהם"],sent:true,selected:true,hasPhone:true,hasEmail:true}];render();return}
-  try{const r=await fetch(API+"?d="+encodeURIComponent(d)+"&s="+encodeURIComponent(s));const j=await r.json();if(!r.ok||!j.found){app.innerHTML='<div class="msg">הקישור לא תקין</div>';return}cohort=j.cohort;fams=j.families}catch(e){app.innerHTML='<div class="msg">לא הצלחנו לטעון, נסה שוב</div>';return}
+  try{const r=await fetch(API+"?d="+encodeURIComponent(d)+"&s="+encodeURIComponent(s)+(SIM?"&sim=1":""));const j=await r.json();if(!r.ok||!j.found){app.innerHTML='<div class="msg">הקישור לא תקין</div>';return}cohort=j.cohort;fams=j.families}catch(e){app.innerHTML='<div class="msg">לא הצלחנו לטעון, נסה שוב</div>';return}
   if(!fams.length){app.innerHTML='<div class="msg">אין משפחות במחזור הזה</div>';return}
   render();
 }
@@ -62,7 +62,8 @@ go.onclick=async()=>{
   if(!confirm("לשלוח בקשת ביקורת ל-"+keys.length+" משפחות?"))return;
   go.disabled=true;
   if(DEMO){bar.hidden=true;app.innerHTML='<div class="ok"><h2>נשמר 🩵</h2><p>(דוגמה בלבד, שום דבר לא נשלח)</p></div>';return}
-  try{const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({d,s,keys})});const j=await r.json();
+  try{const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({d,s,keys,sim:SIM})});const j=await r.json();
+    if(r.ok&&j.ok&&j.sim){bar.hidden=true;app.innerHTML='<div class="ok"><h2>סימולציה 🧪</h2><p>שום דבר לא נשלח ולא נשמר. היו נשלחות '+j.count+' בקשות:</p></div>'+j.would_send.map(w=>'<div class="row" style="display:block;margin-top:12px"><div class="p">'+E(w.parent)+' ('+E(w.channels.join(" + "))+')</div><pre style="white-space:pre-wrap;font:15px/1.7 Arial;margin:8px 0 0">'+E(w.whatsapp)+'</pre></div>').join("");window.scrollTo(0,0);return}
     if(r.ok&&j.ok){bar.hidden=true;app.innerHTML='<div class="ok"><h2>נשמר 🩵</h2><p>הבקשה תישלח ל-'+j.count+' משפחות בתוך חצי שעה, בשעות היום</p></div>';window.scrollTo(0,0);return}
     alert(j.error||"שגיאה, נסה שוב")}catch(e){alert("שגיאת רשת, נסה שוב")}
   go.disabled=false;upd();
