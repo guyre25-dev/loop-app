@@ -23,7 +23,7 @@ button.sec{background:#e8eef0}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
 .sheet>div{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px 24px;max-height:80vh;overflow:auto}
 .sheet h3{margin:0 0 12px;font-size:19px;text-align:center}
-.kid{display:block;width:100%;margin:0 0 8px;text-align:right}
+.kid{display:block;width:100%;margin:0 0 8px;text-align:right}.kid small,.name small{display:block;font-weight:400;font-size:13px;color:#667;margin-top:2px}
 .ok{background:#eaf8fa;border:1px solid #5bc0cb;border-radius:16px;padding:22px;text-align:center}
 .err{color:#b3261e;text-align:center;margin:8px 0 0;font-size:15px}
 </style></head><body>
@@ -37,19 +37,19 @@ const app=document.getElementById("app");let state=null;
 const E=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function load(){
   if(!DEMO&&!/^\d{4}-\d{2}-\d{2}$/.test(d)){app.innerHTML='<div class="msg">הקישור לא תקין. בקשו קישור חדש ממרסל</div>';return}
-  if(DEMO){state={found:true,open:true,title:"יום ראשון, 02.05",slots:[{id:1,label:"16:00 עד 18:30",seats:[1,2,3,4,5,6].map(n=>({n,name:n<=2?["נועם כהן","מאיה לוי"][n-1]:""}))},{id:2,label:"18:30 עד 20:30",seats:[1,2,3,4,5,6].map(n=>({n,name:n===1?"איתי ברק":""}))}],children:[{k:"a",name:"דניאל אברהם"},{k:"b",name:"שירה מזרחי"},{k:"c",name:"אורי פרידמן"},{k:"d",name:"תמר דהן"}]};render();return}
+  if(DEMO){state={found:true,open:true,title:"יום ראשון, 02.05",slots:[{id:1,label:"16:00 עד 18:30",seats:[1,2,3,4,5,6].map(n=>({n,name:n<=2?["נועם כהן","מאיה לוי"][n-1]:"",parent:n<=2?["דנה כהן","רונית לוי"][n-1]:""}))},{id:2,label:"18:30 עד 20:30",seats:[1,2,3,4,5,6].map(n=>({n,name:n===1?"איתי ברק":"",parent:n===1?"יעל ברק":""}))}],children:[{k:"a",name:"דניאל אברהם",parent:"מיכל אברהם"},{k:"b",name:"שירה מזרחי",parent:"אסף מזרחי"},{k:"c",name:"אורי פרידמן",parent:"הילה פרידמן"},{k:"d",name:"תמר דהן",parent:"גיל דהן"}]};render();return}
   try{const r=await fetch(API+"?d="+d);state=await r.json()}catch(e){app.innerHTML='<div class="msg">לא הצלחנו לטעון. נסו שוב בעוד רגע</div>';return}
   render();
 }
 function render(){
   if(!state.found){app.innerHTML='<div class="msg">הקישור לא תקין. בקשו קישור חדש ממרסל</div>';return}
   if(!state.open){app.innerHTML='<div class="msg">ההרשמה למפגש 12 עוד לא נפתחה<br>נשלח לכם הודעה כשהיא נפתחת 🩵</div>';return}
-  let h='<p class="note">'+E(state.title)+'<br>הורה אחד וילד אחד, בלי אחים<br>בוחרים מקום ולוחצים על שם הילד</p>';
+  let h='<p class="note">'+E(state.title)+'<br>הורה אחד וילד אחד, בלי אחים<br>בוחרים מקום, ואז את הילד שלכם מהרשימה</p>';
   for(const s of state.slots){
     const free=s.seats.filter(x=>!x.name).length;
     h+='<div class="card"><h2>קבוצה '+(s.id===1?"א":"ב")+': '+E(s.label)+'<span>'+(free?("נשארו "+free+" מקומות"):"הקבוצה מלאה")+'</span></h2>';
     for(const x of s.seats){
-      h+=x.name?'<div class="seat taken"><div class="n">'+x.n+'</div><div class="name">'+E(x.name)+' ✓</div></div>'
+      h+=x.name?'<div class="seat taken"><div class="n">'+x.n+'</div><div class="name">'+E(x.name)+' ✓<small>'+E(x.parent||"")+'</small></div></div>'
         :'<div class="seat"><div class="n">'+x.n+'</div><div class="name"></div><button data-s="'+s.id+'" data-n="'+x.n+'">בחירה</button></div>';
     }
     h+='</div>';
@@ -60,13 +60,13 @@ function render(){
 function pick(slot,seat){
   if(!state.children.length){alert("כל הילדים של המחזור כבר רשומים");return}
   const el=document.createElement("div");el.className="sheet";
-  el.innerHTML='<div><h3>מי מגיע לקבוצה '+(slot===1?"א":"ב")+', מקום '+seat+'?</h3>'+state.children.map(c=>'<button class="kid" data-k="'+E(c.k)+'">'+E(c.name)+'</button>').join("")+'<button class="kid sec" id="x">ביטול</button><div class="err" id="e"></div></div>';
+  el.innerHTML='<div><h3>בחרו את הילד שלכם, מקום '+seat+' בקבוצה '+(slot===1?"א":"ב")+'</h3>'+state.children.map(c=>'<button class="kid" data-k="'+E(c.k)+'"><b>'+E(c.name)+'</b><small>הורה: '+E(c.parent||"")+'</small></button>').join("")+'<button class="kid sec" id="x">ביטול</button><div class="err" id="e"></div></div>';
   document.body.appendChild(el);
   el.querySelector("#x").onclick=()=>el.remove();
   el.onclick=ev=>{if(ev.target===el)el.remove()};
   el.querySelectorAll("button[data-k]").forEach(b=>b.onclick=async()=>{
     el.querySelectorAll("button").forEach(x=>x.disabled=true);
-    if(DEMO){el.remove();app.innerHTML='<div class="ok"><h2>נרשמתם 🩵</h2><p>'+E(b.textContent)+' והורה אחד<br>יום ראשון, 02.05<br>16:00 עד 18:30</p><p>שלחנו לכם אישור בווטסאפ ובמייל</p><p style="color:#999;font-size:13px">(דוגמה בלבד, שום דבר לא נשמר)</p></div>';window.scrollTo(0,0);return}
+    if(DEMO){el.remove();app.innerHTML='<div class="ok"><h2>נרשמתם 🩵</h2><p>'+E(b.querySelector("b").textContent)+' והורה אחד<br>יום ראשון, 02.05<br>16:00 עד 18:30</p><p>שלחנו לכם אישור בווטסאפ ובמייל</p><p style="color:#999;font-size:13px">(דוגמה בלבד, שום דבר לא נשמר)</p></div>';window.scrollTo(0,0);return}
     try{
       const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({d,slot,seat,k:b.dataset.k})});const j=await r.json();
       if(r.ok&&j.ok){el.remove();app.innerHTML='<div class="ok"><h2>נרשמתם 🩵</h2><p>'+E(j.name)+' והורה אחד<br>'+E(j.when)+'<br>'+E(j.label)+'</p><p>שלחנו לכם אישור בווטסאפ ובמייל</p></div>';window.scrollTo(0,0);return}
