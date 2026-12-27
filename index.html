@@ -63,6 +63,7 @@ iframe.pv{width:100%;height:560px;border:1px solid var(--br);border-radius:10px;
 <a href="#/forms" data-r="forms">📝 טפסי הרשמה</a>
 <a href="#/import" data-r="import">⬆️ ייבוא אנשי קשר</a>
 <a href="#/reports" data-r="reports">📊 דוחות והמלצות</a>
+<a href="#/funnel" data-r="funnel">🔻 משפך סדרות</a>
 <div class="sec">🎓 LOOP ACADEMY · מערכת הקורסים</div>
 <a href="#/courses" data-r="courses">🎓 קורסים ותלמידים</a>
 <div class="sec">🔗 החיבור ביניהן</div>
@@ -192,6 +193,26 @@ $('view').innerHTML=`<div class="top"><div><h1>שליחה חד-פעמית</h1><p
 <button class="p" onclick="makeCamp()">תזמון שליחה</button><p class="tiny mu">המערכת שולחת רק בחלון המותר (07:00-21:30, לא בשבת ולא בחגים), מדלגת על מוסרים וחסומים, שולחת עד מייל שיווקי אחד ביום לאדם, ולא חורגת מהמכסה היומית. במצב dry_run שום מייל לא יוצא באמת.</p></div>`};
 async function makeCamp(){const n=$('cn2').value||'שליחה חד-פעמית';if(!confirm('לתזמן את השליחה? מצב מערכת: '+(window.SET?.mode)))return;const seg={opened:$('sg1').value,not_opened:$('sg2').value,clicked:$('sg3').value,not_clicked:$('sg4').value,exclude_list:$('sg5').value};const r=await api('campaign_create',{name:n,email_id:$('ce').value,email_id_b:$('ce2').value||null,list:$('cl2').value,send_at:new Date($('cw').value).toISOString(),segment:seg});toast(r.ok?(r.duplicate?'כבר תוזמן (מונע כפילות)':'תוזמנה שליחה ל-'+r.recipients+' נמענים'+(r.b!=null?` (A ${r.a} · B ${r.b})`:'')):r.error);if(r.ok)location.hash='#/sequences'}
 // ---------- דוחות ----------
+routes.funnel=async(id)=>{
+const d=await api('sequences');const list=d.sequences||[];
+if(!id){id=(list.find(x=>x.slug==='frontal-interested-seq')||list[0]||{}).id}
+const f=id?await api('seq_funnel',null,'&id='+encodeURIComponent(id)):null;
+const sel='<select onchange="location.hash=\'#/funnel/\'+this.value" style="max-width:100%">'+list.map(x=>'<option value="'+x.id+'"'+(x.id===id?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>';
+let body='<div class="empty">בחר סדרה</div>';
+if(f&&!f.error){
+ const st=f.steps||[],e=f.enrollments||{},er=f.exit_reasons||{};
+ const first=st[0]?st[0].sent:0;
+ const ERR={left_list:'יצא מהרשימה',purchased:'רכש',purchase:'רכש',unsubscribed:'הסיר את עצמו',suppressed:'חסום',send_error:'שגיאת שליחה',bounced:'מייל לא תקין',complaint:'התלונן'};
+ const rows=st.map((x,i)=>{const prev=i?st[i-1].sent:null;const drop=prev?(prev?Math.max(0,100-100*x.sent/prev).toFixed(0)+'%':'-'):'-';
+  const bar=(n,b,c)=>'<div class="bar'+(c?' '+c:'')+'" title="'+n+'"><i style="width:'+(b?Math.min(100,100*n/b):0)+'%"></i></div>';
+  return '<tr><td><b>מייל '+x.position+'</b><div class="tiny mu">'+esc(x.subject||'')+'</div><div class="tiny mu">'+(i?'אחרי '+(x.delay_minutes>=1440?Math.round(x.delay_minutes/1440)+' ימים':x.delay_minutes>=60?Math.round(x.delay_minutes/60)+' שעות':x.delay_minutes+' דקות'):'מיידי')+'</div></td>'
+  +'<td>'+x.sent+bar(x.sent,first)+'</td><td>'+(x.sent?pc(x.delivered,x.sent):'-')+'</td><td>'+pc(x.opened,x.sent)+bar(x.opened,x.sent)+'</td><td>'+pc(x.clicked,x.sent)+bar(x.clicked,x.sent,'pk')+'</td><td>'+pc(x.unsub,x.sent)+'</td><td>'+x.buyers+(x.revenue?'<div class="tiny mu">₪'+Math.round(x.revenue).toLocaleString('he-IL')+'</div>':'')+'</td><td>'+(i&&x.sent?'<span class="mu">'+drop+' נשרו</span>':'')+'</td><td>'+(x.waiting?x.waiting:'')+'</td></tr>'}).join('');
+ const tot=st.reduce((a,x)=>({b:a.b+x.buyers,r:a.r+Number(x.revenue||0)}),{b:0,r:0});
+ body='<div class="grid g4"><div class="k"><span>נכנסו לסדרה</span><b>'+(e.total||0)+'</b></div><div class="k"><span>פעילים עכשיו</span><b>'+(e.active||0)+'</b></div><div class="k"><span>סיימו את כל הסדרה</span><b>'+(e.completed||0)+'</b></div><div class="k"><span>יצאו באמצע</span><b>'+(e.exited||0)+'</b></div><div class="k"><span>רכשו אחרי מייל</span><b>'+tot.b+'</b></div><div class="k"><span>הכנסה מהסדרה</span><b>₪'+Math.round(tot.r).toLocaleString('he-IL')+'</b></div></div>'
+ +'<div class="card" style="margin-top:14px"><h2>משפך לפי שלב</h2><p class="sub">אחוזים מתוך מי שקיבל את אותו מייל. פתיחות לא כוללות בוטים. "נשרו" = כמה פחות קיבלו את המייל הזה לעומת הקודם. "ממתינים" = כמה ממתינים עכשיו לקבל אותו.</p><table><tr><th>שלב</th><th>קיבלו</th><th>נמסר</th><th>פתחו</th><th>לחצו</th><th>הסירו</th><th>רכשו</th><th>נשירה</th><th>ממתינים</th></tr>'+rows+'</table></div>'
+ +'<div class="card"><h2>למה יצאו באמצע</h2>'+(Object.keys(er).length?Object.entries(er).map(([k,v])=>'<div>'+esc(ERR[k]||k)+': <b>'+v+'</b></div>').join(''):'<div class="empty">אף אחד לא יצא באמצע</div>')+'</div>';
+}else if(f&&f.error){body='<div class="empty">'+esc(f.error)+'</div>'}
+$('view').innerHTML='<div class="top"><div><h1>משפך סדרות</h1><p class="sub">איפה בסדרה אנשים נשארים, פותחים, לוחצים, רוכשים או נושרים.</p></div></div><div class="card">'+sel+'</div>'+body};
 routes.reports=async()=>{const o=await overview(true);const es=o.emails.sort((a,b)=>b.sent-a.sent);
 $('view').innerHTML=`<div class="top"><div><h1>דוחות והמלצות</h1><p class="sub">כל מייל: מי פתח, מי לחץ ועל מה. "עומק" מחושב לפי הקישור הרחוק ביותר שנלחץ, כי אי אפשר לדעת גלילה בתוך מייל.</p></div></div>
 <div class="card"><h2>מסקנות והמלצות</h2>${o.insights.length?o.insights.map(i=>`<div class="ins ${i.level}"><b>${esc(i.title)}</b> · <a href="#/report/${i.email_id}">${esc(i.slug)}</a> <small>(מדגם ${i.sample})</small><br>${esc(i.text)}</div>`).join(''):'<div class="empty">אין עדיין נתונים. ברגע שיישלחו מיילים אמיתיים, כאן יופיעו המלצות כמו "המייל הזה חלש, תשפר" ו"המייל הזה מצוין, תשכפל".</div>'}</div>
