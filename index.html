@@ -65,6 +65,7 @@ iframe.pv{width:100%;height:560px;border:1px solid var(--br);border-radius:10px;
 <a href="#/reports" data-r="reports">📊 דוחות והמלצות</a>
 <a href="#/funnel" data-r="funnel">🔻 משפך סדרות</a>
 <a href="#/attribution" data-r="attribution">💰 ייחוס רכישות</a>
+<a href="#/trends" data-r="trends">📈 מגמות ושעות</a>
 <div class="sec">🎓 LOOP ACADEMY · מערכת הקורסים</div>
 <a href="#/courses" data-r="courses">🎓 קורסים ותלמידים</a>
 <div class="sec">🔗 החיבור ביניהן</div>
@@ -194,6 +195,27 @@ $('view').innerHTML=`<div class="top"><div><h1>שליחה חד-פעמית</h1><p
 <button class="p" onclick="makeCamp()">תזמון שליחה</button><p class="tiny mu">המערכת שולחת רק בחלון המותר (07:00-21:30, לא בשבת ולא בחגים), מדלגת על מוסרים וחסומים, שולחת עד מייל שיווקי אחד ביום לאדם, ולא חורגת מהמכסה היומית. במצב dry_run שום מייל לא יוצא באמת.</p></div>`};
 async function makeCamp(){const n=$('cn2').value||'שליחה חד-פעמית';if(!confirm('לתזמן את השליחה? מצב מערכת: '+(window.SET?.mode)))return;const seg={opened:$('sg1').value,not_opened:$('sg2').value,clicked:$('sg3').value,not_clicked:$('sg4').value,exclude_list:$('sg5').value};const r=await api('campaign_create',{name:n,email_id:$('ce').value,email_id_b:$('ce2').value||null,list:$('cl2').value,send_at:new Date($('cw').value).toISOString(),segment:seg});toast(r.ok?(r.duplicate?'כבר תוזמן (מונע כפילות)':'תוזמנה שליחה ל-'+r.recipients+' נמענים'+(r.b!=null?` (A ${r.a} · B ${r.b})`:'')):r.error);if(r.ok)location.hash='#/sequences'}
 // ---------- דוחות ----------
+routes.trends=async(days)=>{
+days=Number(days)||90;const d=await api('trends',null,'&days='+days);
+if(d.error){$('view').innerHTML='<div class="empty">'+esc(d.error)+'</div>';return}
+const MIN=30,DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const sel='<select onchange="location.hash=\'#/trends/\'+this.value">'+[[30,'30 ימים'],[90,'90 ימים'],[365,'שנה']].map(([v,l])=>'<option value="'+v+'"'+(v===days?' selected':'')+'>'+l+'</option>').join('')+'</select>';
+const tot=d.weekly.reduce((a,x)=>({s:a.s+x.sent,o:a.o+x.opened,c:a.c+x.clicked,u:a.u+x.unsub}),{s:0,o:0,c:0,u:0});
+const bar=(n,b,c)=>'<div class="bar'+(c?' '+c:'')+'"><i style="width:'+(b?Math.min(100,100*n/b):0)+'%"></i></div>';
+const wk='<div class="card"><h2>ביצועים לפי שבוע</h2>'+(d.weekly.length?'<table><tr><th>שבוע שמתחיל ב</th><th>נשלחו</th><th>פתיחות</th><th>קליקים</th><th>הסרות</th></tr>'+d.weekly.map(x=>'<tr><td>'+x.week.split('-').reverse().join('.')+'</td><td>'+x.sent+'</td><td>'+pc(x.opened,x.sent)+bar(x.opened,x.sent)+'</td><td>'+pc(x.clicked,x.sent)+bar(x.clicked,x.sent,'pk')+'</td><td>'+pc(x.unsub,x.sent)+'</td></tr>').join('')+'</table>':'<div class="empty">עוד לא נשלחו מיילים בתקופה הזו</div>')+'</div>';
+const rate=(arr,label)=>{const best=arr.filter(x=>x.sent>=MIN).sort((a,b)=>b.opened/b.sent-a.opened/a.sent)[0];
+ return (arr.length?'<table><tr><th>'+label+'</th><th>נשלחו</th><th>פתחו</th><th>לחצו</th></tr>'+arr.map(x=>{const lab=x.hour!=null?String(x.hour).padStart(2,'0')+':00':DAYS[x.day];const low=x.sent<MIN;return '<tr'+(low?' style="opacity:.55"':'')+'><td><b>'+lab+'</b>'+(best&&best===x?' <span class="tiny" style="color:var(--tq)">הכי טוב</span>':'')+'</td><td>'+x.sent+'</td><td>'+pc(x.opened,x.sent)+bar(x.opened,x.sent)+'</td><td>'+pc(x.clicked,x.sent)+'</td></tr>'}).join('')+'</table><p class="tiny mu">שורות עמומות: פחות מ-'+MIN+' שליחות, עדיין לא אפשר להסיק מהן.</p>':'<div class="empty">אין עדיין נתונים</div>')};
+const mx=Math.max(1,...d.open_hour.map(x=>x.opens+x.clicks));
+const hrs=Array.from({length:24},(_,h)=>d.open_hour.find(x=>x.hour===h)||{hour:h,opens:0,clicks:0});
+const oh='<div class="card"><h2>באיזו שעה פותחים ולוחצים</h2><p class="sub">מתי האירועים קורים בפועל, לפי שעון ישראל. עמודה גבוהה = יותר פתיחות וקליקים.</p><div style="display:flex;gap:3px;align-items:flex-end;height:120px;direction:ltr">'+hrs.map(x=>'<div title="'+String(x.hour).padStart(2,'0')+':00 · '+x.opens+' פתיחות, '+x.clicks+' קליקים" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%"><div style="height:'+(100*(x.opens+x.clicks)/mx)+'%;background:var(--tq);border-radius:3px 3px 0 0;min-height:'+((x.opens+x.clicks)?2:0)+'px"></div></div>').join('')+'</div><div style="display:flex;gap:3px;direction:ltr" class="tiny mu">'+hrs.map(x=>'<div style="flex:1;text-align:center">'+(x.hour%3===0?x.hour:'')+'</div>').join('')+'</div></div>';
+const dv=d.devices.reduce((a,x)=>a+x.n,0);const DV={android:'אנדרואיד',ios:'אייפון',desktop:'מחשב',tablet:'טאבלט',other:'אחר'};
+const dev='<div class="card"><h2>מכשירים (לפי קליקים)</h2>'+(dv?'<table>'+d.devices.map(x=>'<tr><td>'+esc(DV[x.device]||x.device)+'</td><td>'+x.n+'</td><td>'+pc(x.n,dv)+bar(x.n,dv)+'</td></tr>').join('')+'</table><p class="tiny mu">פתיחות לא מזהות מכשיר, כי נרשמות דרך שרת התמונות של Brevo. רק קליקים מגלים מכשיר.</p>':'<div class="empty">אין עדיין קליקים</div>')+'</div>';
+const ls='<div class="card"><h2>צמיחת רשימות</h2>'+(d.lists.length?'<table><tr><th>רשימה</th><th>פעילים</th><th>נוספו</th><th>הוסרו</th><th>נטו</th></tr>'+d.lists.map(x=>{const net=x.added-x.removed;return '<tr><td>'+esc(x.name||x.slug)+'<div class="tiny mu">'+esc(x.slug)+'</div></td><td><b>'+x.active+'</b></td><td>'+x.added+'</td><td>'+x.removed+'</td><td style="color:'+(net<0?'var(--r)':'inherit')+'">'+(net>0?'+':'')+net+'</td></tr>'}).join('')+'</table><p class="tiny mu">רשימות שיובאו מרב מסר נספרות כ"נוספו" ביום הייבוא.</p>':'<div class="empty">אין רשימות</div>')+'</div>';
+$('view').innerHTML='<div class="top"><div><h1>מגמות ושעות</h1><p class="sub">מה קורה לאורך זמן, מתי כדאי לשלוח, מי פותח ממה, ואיך הרשימות גדלות.</p></div></div><div class="card">'+sel+'</div>'
++'<div class="grid g4"><div class="k"><span>נשלחו</span><b>'+tot.s+'</b></div><div class="k"><span>פתחו</span><b>'+pc(tot.o,tot.s)+'</b></div><div class="k"><span>לחצו</span><b>'+pc(tot.c,tot.s)+'</b></div><div class="k"><span>הסירו</span><b>'+pc(tot.u,tot.s)+'</b></div></div>'
++'<div style="margin-top:14px">'+wk+'</div>'
++'<div class="grid g2"><div class="card"><h2>מתי כדאי לשלוח: לפי שעה</h2><p class="sub">אחוז הפתיחות של מיילים שנשלחו באותה שעה.</p>'+rate(d.send_hour,'שעת שליחה')+'</div><div class="card"><h2>מתי כדאי לשלוח: לפי יום</h2><p class="sub">אחוז הפתיחות של מיילים שנשלחו באותו יום.</p>'+rate(d.send_weekday,'יום')+'</div></div>'
++oh+'<div class="grid g2">'+dev+ls+'</div>'};
 routes.attribution=async(days)=>{
 days=Number(days)||90;const d=await api('attribution',null,'&days='+days);
 if(d.error){$('view').innerHTML='<div class="empty">'+esc(d.error)+'</div>';return}
