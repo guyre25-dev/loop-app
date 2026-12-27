@@ -64,6 +64,7 @@ iframe.pv{width:100%;height:560px;border:1px solid var(--br);border-radius:10px;
 <a href="#/import" data-r="import">⬆️ ייבוא אנשי קשר</a>
 <a href="#/reports" data-r="reports">📊 דוחות והמלצות</a>
 <a href="#/funnel" data-r="funnel">🔻 משפך סדרות</a>
+<a href="#/attribution" data-r="attribution">💰 ייחוס רכישות</a>
 <div class="sec">🎓 LOOP ACADEMY · מערכת הקורסים</div>
 <a href="#/courses" data-r="courses">🎓 קורסים ותלמידים</a>
 <div class="sec">🔗 החיבור ביניהן</div>
@@ -193,6 +194,19 @@ $('view').innerHTML=`<div class="top"><div><h1>שליחה חד-פעמית</h1><p
 <button class="p" onclick="makeCamp()">תזמון שליחה</button><p class="tiny mu">המערכת שולחת רק בחלון המותר (07:00-21:30, לא בשבת ולא בחגים), מדלגת על מוסרים וחסומים, שולחת עד מייל שיווקי אחד ביום לאדם, ולא חורגת מהמכסה היומית. במצב dry_run שום מייל לא יוצא באמת.</p></div>`};
 async function makeCamp(){const n=$('cn2').value||'שליחה חד-פעמית';if(!confirm('לתזמן את השליחה? מצב מערכת: '+(window.SET?.mode)))return;const seg={opened:$('sg1').value,not_opened:$('sg2').value,clicked:$('sg3').value,not_clicked:$('sg4').value,exclude_list:$('sg5').value};const r=await api('campaign_create',{name:n,email_id:$('ce').value,email_id_b:$('ce2').value||null,list:$('cl2').value,send_at:new Date($('cw').value).toISOString(),segment:seg});toast(r.ok?(r.duplicate?'כבר תוזמן (מונע כפילות)':'תוזמנה שליחה ל-'+r.recipients+' נמענים'+(r.b!=null?` (A ${r.a} · B ${r.b})`:'')):r.error);if(r.ok)location.hash='#/sequences'}
 // ---------- דוחות ----------
+routes.attribution=async(days)=>{
+days=Number(days)||90;const d=await api('attribution',null,'&days='+days);
+if(d.error){$('view').innerHTML='<div class="empty">'+esc(d.error)+'</div>';return}
+const t=d.totals,P={frontal:'קורס פרונטלי',boker:'קורס בוקר',digital:'קורס דיגיטלי',kit:'ערכה'};
+const money=n=>'₪'+Math.round(n).toLocaleString('he-IL');
+const sel='<select onchange="location.hash=\'#/attribution/\'+this.value">'+[[30,'30 ימים'],[90,'90 ימים'],[365,'שנה']].map(([v,l])=>'<option value="'+v+'"'+(v===days?' selected':'')+'>'+l+'</option>').join('')+'</select>';
+const tbl=(title,arr,hint)=>'<div class="card"><h2>'+title+'</h2>'+(arr.length?'<table><tr><th>'+hint+'</th><th>רכישות</th><th>הכנסה</th></tr>'+arr.map(x=>'<tr><td>'+esc(P[x.label]||x.label)+'</td><td>'+x.purchases+'</td><td>'+(x.revenue?money(x.revenue):'-')+'</td></tr>').join('')+'</table>':'<div class="empty">אין עדיין נתונים</div>')+'</div>';
+const TT={click:'לחץ על מייל',open:'פתח מייל'};
+$('view').innerHTML='<div class="top"><div><h1>ייחוס רכישות</h1><p class="sub">איזה מייל הביא כל רכישה: המייל האחרון שנלחץ ב-30 הימים שלפניה, ואם לא היה קליק, האחרון שנפתח. רכישה בלי מגע נחשבת ישירה.</p></div></div>'
++'<div class="card">'+sel+'</div>'
++'<div class="grid g4"><div class="k"><span>רכישות</span><b>'+t.purchases+'</b></div><div class="k"><span>הכנסה ידועה</span><b>'+money(t.revenue)+'</b>'+(t.unknown_value?'<span class="tiny">ל-'+t.unknown_value+' רכישות אין סכום עדיין</span>':'')+'</div><div class="k"><span>אחרי קליק על מייל</span><b>'+t.by_click+'</b></div><div class="k"><span>אחרי פתיחה בלבד</span><b>'+t.by_open+'</b></div><div class="k"><span>בלי מגע מייל (ישיר)</span><b>'+t.none+'</b></div></div>'
++'<div class="grid g2" style="margin-top:14px">'+tbl('לפי מייל',d.by_email,'מייל')+tbl('לפי סדרה',d.by_sequence,'סדרה')+tbl('לפי מקור',d.by_source,'מקור')+tbl('לפי מוצר',d.by_product,'מוצר')+'</div>'
++'<div class="card"><h2>כל הרכישות</h2>'+(d.rows.length?'<table><tr><th>תאריך</th><th>מי</th><th>מוצר</th><th>סכום</th><th>מה הביא אותה</th></tr>'+d.rows.map(x=>'<tr class="row" onclick="location.hash=\'#/contact/'+x.contact_id+'\'"><td>'+new Date(x.at).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</td><td>'+esc(((x.first_name||'')+' '+(x.last_name||'')).trim()||x.email)+'<div class="tiny mu">'+esc(x.source||'')+'</div></td><td>'+esc(P[x.product]||x.product)+'</td><td>'+(x.value!=null?money(x.value)+'<div class="tiny mu">'+esc(x.value_from||'')+'</div>':'<span class="mu">לא ידוע</span>')+'</td><td>'+(x.touch_type?esc(TT[x.touch_type])+': '+esc(x.email_subject||x.email_slug||'')+'<div class="tiny mu">'+(x.hours_from_touch!=null?'לפני '+(x.hours_from_touch>=48?Math.round(x.hours_from_touch/24)+' ימים':x.hours_from_touch+' שעות'):'')+(x.seq_name?' · '+esc(x.seq_name):'')+'</div>':'<span class="mu">ישיר, בלי מגע מייל</span>')+'</td></tr>').join('')+'</table>':'<div class="empty">אין עדיין רכישות</div>')+'</div>'};
 routes.funnel=async(id)=>{
 const d=await api('sequences');const list=d.sequences||[];
 if(!id){id=(list.find(x=>x.slug==='frontal-interested-seq')||list[0]||{}).id}
