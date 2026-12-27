@@ -66,6 +66,7 @@ iframe.pv{width:100%;height:560px;border:1px solid var(--br);border-radius:10px;
 <a href="#/funnel" data-r="funnel">🔻 משפך סדרות</a>
 <a href="#/attribution" data-r="attribution">💰 ייחוס רכישות</a>
 <a href="#/trends" data-r="trends">📈 מגמות ושעות</a>
+<a href="#/engagement" data-r="engagement">🔥 מעורבות אנשי קשר</a>
 <div class="sec">🎓 LOOP ACADEMY · מערכת הקורסים</div>
 <a href="#/courses" data-r="courses">🎓 קורסים ותלמידים</a>
 <div class="sec">🔗 החיבור ביניהן</div>
@@ -195,6 +196,21 @@ $('view').innerHTML=`<div class="top"><div><h1>שליחה חד-פעמית</h1><p
 <button class="p" onclick="makeCamp()">תזמון שליחה</button><p class="tiny mu">המערכת שולחת רק בחלון המותר (07:00-21:30, לא בשבת ולא בחגים), מדלגת על מוסרים וחסומים, שולחת עד מייל שיווקי אחד ביום לאדם, ולא חורגת מהמכסה היומית. במצב dry_run שום מייל לא יוצא באמת.</p></div>`};
 async function makeCamp(){const n=$('cn2').value||'שליחה חד-פעמית';if(!confirm('לתזמן את השליחה? מצב מערכת: '+(window.SET?.mode)))return;const seg={opened:$('sg1').value,not_opened:$('sg2').value,clicked:$('sg3').value,not_clicked:$('sg4').value,exclude_list:$('sg5').value};const r=await api('campaign_create',{name:n,email_id:$('ce').value,email_id_b:$('ce2').value||null,list:$('cl2').value,send_at:new Date($('cw').value).toISOString(),segment:seg});toast(r.ok?(r.duplicate?'כבר תוזמן (מונע כפילות)':'תוזמנה שליחה ל-'+r.recipients+' נמענים'+(r.b!=null?` (A ${r.a} · B ${r.b})`:'')):r.error);if(r.ok)location.hash='#/sequences'}
 // ---------- דוחות ----------
+routes.engagement=async(seg)=>{
+const qs=new URLSearchParams((location.hash.split('?')[1]||''));const list=qs.get('list')||'';seg=(seg||'').split('?')[0]||'hot';
+const [ls,d]=await Promise.all([api('lists'),api('engagement',null,'&segment='+encodeURIComponent(seg)+(list?'&list='+encodeURIComponent(list):''))]);
+if(d.error){$('view').innerHTML='<div class="empty">'+esc(d.error)+'</div>';return}
+const C=d.counts||{},tot=Object.values(C).reduce((a,b)=>a+b,0);
+const S=[['hot','🔥 חמים','לחצו ב-30 הימים האחרונים, או פתחו 3 מיילים ויותר'],['warm','🌤️ פושרים','פתחו לפחות מייל אחד ב-90 הימים האחרונים'],['cold','🧊 קרים','קיבלו 3 מיילים ויותר ולא פתחו אף אחד'],['waiting','⏳ ממתינים','קיבלו 1 עד 2 מיילים, עוד מוקדם לקבוע'],['new','🆕 טרם קיבלו','לא קיבלו אף מייל מלופ ב-90 הימים האחרונים']];
+const q=l=>'?list='+encodeURIComponent(l||list);
+const sel='<select onchange="location.hash=\'#/engagement/'+seg+'\'+(this.value?\'?list=\'+this.value:\'\')"><option value="">כל הרשימות</option>'+(ls.lists||[]).filter(x=>x.active_members>0).map(x=>'<option value="'+esc(x.slug)+'"'+(x.slug===list?' selected':'')+'>'+esc(x.name)+' ('+x.active_members+')</option>').join('')+'</select>';
+const cards='<div class="grid g4">'+S.map(([k,t,h])=>'<a class="k" style="text-decoration:none;color:inherit;cursor:pointer;'+(k===seg?'border-color:var(--pk);box-shadow:0 0 0 2px var(--pk) inset':'')+'" href="#/engagement/'+k+(list?q():'')+'"><span>'+t+'</span><b>'+(C[k]||0)+'</b><span class="tiny">'+(tot?pc(C[k]||0,tot):'')+'</span></a>').join('')+'</div>';
+const cur=S.find(x=>x[0]===seg);const ago=t=>{if(!t)return '-';const h=(Date.now()-new Date(t))/36e5;return h<48?Math.round(h)+' שעות':Math.round(h/24)+' ימים'};
+const tbl=d.contacts.length?'<table><tr><th>איש קשר</th><th>קיבל</th><th>פתיחות (30/90)</th><th>קליקים (30/90)</th><th>פעילות אחרונה</th></tr>'+d.contacts.map(x=>'<tr class="row" onclick="location.hash=\'#/contact/'+x.id+'\'"><td>'+esc(((x.first_name||'')+' '+(x.last_name||'')).trim()||x.email)+'<div class="tiny mu">'+esc(x.email)+' · '+esc(x.source||'')+'</div></td><td>'+x.sends+'</td><td>'+x.opens30+' / '+x.opens90+'</td><td>'+x.clicks30+' / '+x.clicks90+'</td><td>'+(x.last_act?'לפני '+ago(x.last_act):'-')+'</td></tr>').join('')+'</table>'+((C[seg]||0)>d.contacts.length?'<p class="tiny mu">מוצגים '+d.contacts.length+' הראשונים מתוך '+C[seg]+', לפי ציון מעורבות (קליק שווה 3 פתיחות).</p>':''):'<div class="empty">אין אנשי קשר בסגמנט הזה</div>';
+$('view').innerHTML='<div class="top"><div><h1>מעורבות אנשי קשר</h1><p class="sub">מי חם, מי פושר ומי קר, לפי פתיחות וקליקים אמיתיים ב-90 הימים האחרונים. בוטים לא נספרים. רק אנשי קשר פעילים.</p></div></div><div class="card">'+sel+'</div>'+cards
++'<div class="card" style="margin-top:14px"><h2>'+cur[1]+'</h2><p class="sub">'+cur[2]+'</p>'+tbl+'</div>'
++(seg==='new'?'<div class="card"><div class="ins"><b>למה כל כך הרבה "טרם קיבלו"?</b><br>לופ התחיל לשלוח רק לאחרונה. היסטוריית הפתיחות מרב מסר לא עברה לכאן, ולכן הדירוג יתמלא ככל שיישלחו מיילים.</div></div>':'')
++(seg==='cold'?'<div class="card"><div class="ins"><b>קרים</b><br>קיבלו שלושה מיילים ויותר ולא פתחו. אלה המועמדים לסדרת החייאה אחת, ואם גם היא לא עובדת, להסרה מהדיוור כדי לשמור על מוניטין השולח.</div></div>':'')};
 routes.trends=async(days)=>{
 days=Number(days)||90;const d=await api('trends',null,'&days='+days);
 if(d.error){$('view').innerHTML='<div class="empty">'+esc(d.error)+'</div>';return}
