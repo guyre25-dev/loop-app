@@ -11,6 +11,7 @@
 h1{font-size:22px;margin:6px 0 4px;text-align:center}.sub{text-align:center;color:#555;font-size:15px;margin:0 0 18px;line-height:1.6}
 .c{background:#fff;border:2px solid #d9eef1;border-radius:16px;padding:18px;margin:0 0 14px}
 .c.on{border-color:#5bc0cb;box-shadow:0 0 0 3px rgba(91,192,203,.25)}
+.hide{display:none}
 .c h2{margin:0 0 10px;font-size:18px;color:#0f7f8c}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #eef6f7;font-size:16px}
 .row:first-of-type{border-top:0}.row b{direction:ltr;font-size:18px}
@@ -38,15 +39,19 @@ button,a.btn{display:block;width:100%;background:#5bc0cb;color:#000;border:0;bor
 <p class="n">אחרי ההעברה שולחים לי צילום מסך של האישור</p></div>
 
 <div class="c" id="cash"><h2>💵 מזומן</h2>
-<p style="font-size:17px;line-height:1.7;margin:0">אפשר להגיע לכתובת <b>אודם 13, באר יעקב</b> ולמסור</p>
-<p class="n">כדאי לתאם איתי מראש, כדי שאהיה שם. אפשר לכתוב לי בוואטסאפ</p>
-<a class="btn" style="margin-top:12px" href="https://wa.me/972524706996">תיאום בוואטסאפ</a></div>
+<p style="font-size:17px;line-height:1.7;margin:0">ניתן להגיע לכתובת <b>אודם 13, באר יעקב</b> ולמסור</p>
+<p class="n" style="font-size:16px;color:#222">נא לתאם זאת מראש, בוואטסאפ של מרסל, בפרטי:</p>
+<div class="big" style="margin-bottom:10px">050-9006121</div>
+<a class="btn" href="https://wa.me/972509006121">שליחת הודעה למרסל בוואטסאפ</a></div>
 
-<div class="ok">שילמתם בפייבוקס או בהעברה? שלחו צילום מסך של התשלום לוואטסאפ <b dir="ltr">052-4706996</b>, ואני מאשרת את ההרשמה במייל<br><br>
+<div class="ok" id="shot">שילמתם בפייבוקס או בהעברה? שלחו צילום מסך של התשלום לוואטסאפ <b dir="ltr">052-4706996</b>, ואני מאשרת את ההרשמה במייל<br><br>
 <a class="btn" href="https://wa.me/972524706996">פתיחת וואטסאפ</a></div>
 </div>
 <script>
 function cp(t,b){var o=b.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}).then(function(){b.textContent='הועתק ✓';setTimeout(function(){b.textContent=o},1800)});}
-var h=(location.hash||'').slice(1),e=h&&document.getElementById(h);if(e){e.classList.add('on');setTimeout(function(){e.scrollIntoView({block:'center'})},50)}
+var h=(location.hash||'').slice(1),ids=['paybox','bank','cash'];
+if(ids.indexOf(h)>-1){ids.forEach(function(i){if(i!==h)document.getElementById(i).classList.add('hide')});
+ if(h==='cash')document.getElementById('shot').classList.add('hide');
+ document.querySelector('.sub').textContent='מסע מסביב לעולם ב90 ימים'}
 </script>
 </body></html>
