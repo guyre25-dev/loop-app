@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>פרטי תשלום, בייקידס</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f9fa;font-family:Arial,Helvetica,sans-serif;color:#222}
+.w{max-width:480px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:22px;margin:6px 0 4px;text-align:center}.sub{text-align:center;color:#555;font-size:15px;margin:0 0 18px;line-height:1.6}
+.c{background:#fff;border:2px solid #d9eef1;border-radius:16px;padding:18px;margin:0 0 14px}
+.c.on{border-color:#5bc0cb;box-shadow:0 0 0 3px rgba(91,192,203,.25)}
+.c h2{margin:0 0 10px;font-size:18px;color:#0f7f8c}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #eef6f7;font-size:16px}
+.row:first-of-type{border-top:0}.row b{direction:ltr;font-size:18px}
+.big{font-size:26px;font-weight:bold;direction:ltr;text-align:center;margin:6px 0 12px;letter-spacing:1px}
+button,a.btn{display:block;width:100%;background:#5bc0cb;color:#000;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:bold;text-align:center;text-decoration:none;cursor:pointer}
+.n{font-size:14px;color:#555;line-height:1.7;margin:10px 0 0}
+.ok{background:#eaf8fa;border-radius:14px;padding:14px;font-size:15px;line-height:1.7;text-align:center}
+</style>
+</head>
+<body><div class="w">
+<h1>פרטי תשלום 🩵</h1>
+<p class="sub">מסע מסביב לעולם ב90 ימים. בוחרים את הדרך הנוחה לכם</p>
+
+<div class="c" id="paybox"><h2>📲 פייבוקס</h2>
+<div class="big" id="pbn">052-6177954</div>
+<button onclick="cp('052-6177954',this)">העתקת המספר</button>
+<p class="n">מעבירים את הסכום למספר הזה, ושולחים לי צילום מסך של התשלום</p></div>
+
+<div class="c" id="bank"><h2>🏦 העברה בנקאית</h2>
+<div class="row"><span>בנק</span><b>מסד (46)</b></div>
+<div class="row"><span>סניף</span><b>509</b></div>
+<div class="row"><span>חשבון</span><b>230814</b></div>
+<div class="row"><span>על שם</span><b style="direction:rtl">מרסל רביבו</b></div>
+<button style="margin-top:12px" onclick="cp('בנק מסד (46), סניף 509, חשבון 230814, על שם מרסל רביבו',this)">העתקת כל הפרטים</button>
+<p class="n">אחרי ההעברה שולחים לי צילום מסך של האישור</p></div>
+
+<div class="c" id="cash"><h2>💵 מזומן</h2>
+<p style="font-size:17px;line-height:1.7;margin:0">אפשר להגיע לכתובת <b>אודם 13, באר יעקב</b> ולמסור</p>
+<p class="n">כדאי לתאם איתי מראש, כדי שאהיה שם. אפשר לכתוב לי בוואטסאפ</p>
+<a class="btn" style="margin-top:12px" href="https://wa.me/972524706996">תיאום בוואטסאפ</a></div>
+
+<div class="ok">שילמתם בפייבוקס או בהעברה? שלחו צילום מסך של התשלום לוואטסאפ <b dir="ltr">052-4706996</b>, ואני מאשרת את ההרשמה במייל<br><br>
+<a class="btn" href="https://wa.me/972524706996">פתיחת וואטסאפ</a></div>
+</div>
+<script>
+function cp(t,b){var o=b.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}).then(function(){b.textContent='הועתק ✓';setTimeout(function(){b.textContent=o},1800)});}
+var h=(location.hash||'').slice(1),e=h&&document.getElementById(h);if(e){e.classList.add('on');setTimeout(function(){e.scrollIntoView({block:'center'})},50)}
+</script>
+</body></html>
