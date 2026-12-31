@@ -49,7 +49,30 @@ async function act(a){
 }
 document.getElementById('ok').onclick=()=>{if(confirm('לשלוח את המייל הזה ללקוח עכשיו?'))act('approve')};
 document.getElementById('no').onclick=()=>{if(confirm('לבטל? המייל לא יישלח'))act('decline')};
+// מצב רשימה (בלי id): כל הממתינים + אישור הכול. מאשרים רק את מה שמוצג כאן.
+async function listMode(){
+  header.textContent='מיילים שממתינים לאישור';
+  try{
+    const r=await fetch(API+'?a=list&s='+encodeURIComponent(s));const d=await r.json();
+    if(d.error){m.innerHTML='<div class="msg">'+esc(d.error)+'</div>';return}
+    const items=d.items||[];
+    if(!items.length){m.innerHTML='<div class="msg">אין מיילים שממתינים לאישור</div>';return}
+    m.innerHTML='<div class="card"><b>'+items.length+' מיילים ממתינים. פתח כל אחד לצפייה לפני אישור. "אשר הכול" שולח רק את אלה שמוצגים כאן.</b></div>'+
+      items.map(i=>'<div class="card"><div class="k">'+esc(new Date(i.created_at).toLocaleString('he-IL'))+'</div><div class="v">'+esc(i.subject)+'</div><div class="k" style="margin-top:6px">אל: '+esc(i.to_name||'')+' &lt;'+esc(i.to_email)+'&gt;</div><div class="k">'+esc((i.tags||[]).filter(x=>x!=='loop').join(' · '))+'</div><div style="margin-top:8px"><a href="?id='+encodeURIComponent(i.id)+'&s='+encodeURIComponent(i.t)+'">צפייה ואישור בודד</a></div></div>').join('');
+    bar.hidden=false;const ok=document.getElementById('ok'),no=document.getElementById('no');
+    ok.textContent='אשר הכול ('+items.length+')';no.style.display='none';
+    ok.onclick=async()=>{
+      if(!confirm('לשלוח '+items.length+' מיילים ללקוחות עכשיו? ודא שעברת על כולם.'))return;
+      ok.disabled=true;
+      try{const rr=await fetch(API+'?a=approve_all&s='+encodeURIComponent(s),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ids:items.map(x=>x.id)})});const dd=await rr.json();
+        bar.hidden=true;m.innerHTML='<div class="msg">נשלחו: '+(dd.sent||0)+(dd.failed?' · נכשלו: '+dd.failed:'')+(dd.skipped?' · כבר טופלו: '+dd.skipped:'')+'</div>'}
+      catch{ok.disabled=false;m.insertAdjacentHTML('afterbegin','<div class="card"><b>אין חיבור, נסה שוב</b></div>')}
+    };
+  }catch{m.innerHTML='<div class="msg">אין חיבור כרגע</div>'}
+}
+const header=document.querySelector('header');
 (async()=>{
+  if(!id&&s){return listMode()}
   if(!id||!s){m.innerHTML='<div class="msg">קישור לא תקין</div>';return}
   try{const r=await fetch(url('get'));const d=await r.json();if(d.error){m.innerHTML='<div class="msg">'+esc(d.error)+'</div>';return}render(d,'')}
   catch{m.innerHTML='<div class="msg">אין חיבור כרגע</div>'}
