@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>חתימה דיגיטלית, מרסל</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3fbfc;font-family:"Segoe UI",Arial,sans-serif;color:#111;display:flex;justify-content:center}
+.w{width:100%;max-width:560px;padding:24px 18px}
+h1{font-size:26px;margin:8px 0 6px;text-align:center}.s{text-align:center;color:#4b8f98;font-size:17px;margin-bottom:18px;line-height:1.6}
+.box{background:#fff;border:2px solid #5bc0cb;border-radius:16px;padding:10px}
+canvas{width:100%;height:220px;display:block;touch-action:none;background:#fff;border-radius:10px;cursor:crosshair}
+.ln{border-top:1.5px dashed #bbb;margin:0 14px;position:relative;top:-46px;pointer-events:none;height:0}
+.row{display:flex;gap:10px;margin-top:16px}
+button{flex:1;font-size:19px;font-weight:700;padding:15px;border-radius:12px;border:0;cursor:pointer;font-family:inherit}
+#save{background:#5bc0cb;color:#000}#clr{background:#fff;color:#000;border:2px solid #bfe6ea}
+button:disabled{opacity:.5}.m{text-align:center;font-size:19px;margin-top:18px;line-height:1.6}.ok{color:#1a7f37;font-weight:700}.er{color:#b00}
+</style></head><body><div class="w">
+<h1>החתימה של מרסל 🩵</h1>
+<div class="s">חותמים פעם אחת עם האצבע או העכבר.<br>החתימה נשמרת ותופיע באישורי קיום המפגשים.</div>
+<div class="box"><canvas id="c"></canvas><div class="ln"></div></div>
+<div class="row"><button id="clr">מחיקה</button><button id="save">שמירת החתימה</button></div>
+<div class="m" id="msg"></div>
+</div>
+<script>
+const API="https://eferrdjkebswuzevpqdu.supabase.co/functions/v1/loop-sign";
+const t=new URLSearchParams(location.search).get("t")||"";
+const c=document.getElementById("c"),x=c.getContext("2d"),msg=document.getElementById("msg"),save=document.getElementById("save");
+function size(){const r=c.getBoundingClientRect(),d=2;c.width=r.width*d;c.height=r.height*d;x.scale(d,d);x.lineWidth=2.6;x.lineCap="round";x.lineJoin="round";x.strokeStyle="#111"}
+size();let dr=false,dirty=false,lx=0,ly=0;
+const p=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+c.addEventListener("pointerdown",e=>{dr=true;[lx,ly]=p(e);c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(lx,ly);x.lineTo(lx+.01,ly+.01);x.stroke()});
+c.addEventListener("pointermove",e=>{if(!dr)return;const[a,b]=p(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(a,b);x.stroke();lx=a;ly=b;dirty=true});
+["pointerup","pointercancel"].forEach(n=>c.addEventListener(n,()=>{dr=false}));
+document.getElementById("clr").onclick=()=>{x.clearRect(0,0,c.width,c.height);dirty=false;msg.textContent=""};
+function trim(){ // חיתוך שוליים שקופים, רקע שקוף
+  const w=c.width,h=c.height,d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d[(j*w+i)*4+3]>10){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+  if(x1<=x0||y1<=y0)return null;const pad=10,o=document.createElement("canvas");o.width=x1-x0+2*pad;o.height=y1-y0+2*pad;
+  o.getContext("2d").drawImage(c,x0,y0,x1-x0,y1-y0,pad,pad,x1-x0,y1-y0);return o.toDataURL("image/png")}
+save.onclick=async()=>{
+  if(!dirty){msg.innerHTML='<span class="er">עוד לא חתמת</span>';return}
+  const png=trim();if(!png){msg.innerHTML='<span class="er">עוד לא חתמת</span>';return}
+  save.disabled=true;msg.textContent="שומר...";
+  try{const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({t,png})});const j=await r.json();
+    msg.innerHTML=r.ok&&j.ok?'<span class="ok">החתימה נשמרה, תודה 🩵</span>':'<span class="er">'+(j.error||"לא הצלחנו לשמור")+'</span>';
+  }catch(e){msg.innerHTML='<span class="er">לא הצלחנו לשמור, נסי שוב</span>'}
+  save.disabled=false};
+fetch(API+"?t="+encodeURIComponent(t)).then(r=>r.json()).then(j=>{if(!j.ok){document.querySelector(".w").innerHTML='<h1>הקישור לא תקין</h1>'}else if(j.saved){msg.innerHTML='<span class="ok">כבר נשמרה חתימה. אפשר לחתום שוב כדי להחליף.</span>'}}).catch(()=>{});
+</script></body></html>
