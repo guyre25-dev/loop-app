@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>אישור מייל יוצא</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:#f2f4f6;color:#161a22;line-height:1.5;font-size:16px}
+header{background:#000;color:#fff;text-align:center;padding:12px;font-weight:700;letter-spacing:1px}
+main{max-width:720px;margin:0 auto;padding:14px 14px 130px}
+.card{background:#fff;border:1px solid #e1e4e9;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.k{color:#667;font-size:13px}.v{font-weight:700;word-break:break-word}
+.links a,.links div{display:block;font-size:14px;margin:4px 0;word-break:break-all}
+.links b{font-weight:700}
+iframe{width:100%;height:640px;border:1px solid #cfd5dc;border-radius:12px;background:#fff}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #d5dae0;padding:10px 14px;display:flex;gap:10px;justify-content:center}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;font-weight:700;padding:12px 22px;min-height:52px;flex:1;max-width:300px;font-size:18px}
+#ok{background:#1f9d55;color:#fff}#no{background:#e8eef0;color:#7a1f1f}
+button:disabled{opacity:.5}
+.msg{text-align:center;padding:30px 10px;font-size:19px}
+.st{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;background:#fff3cd}
+.sent{background:#d4f5de}.declined{background:#fde0e0}
+</style></head><body>
+<header>מייל יוצא לאישור</header>
+<main id="m"><div class="msg">טוען…</div></main>
+<div class="bar" id="bar" hidden><button id="ok">שלח</button><button id="no">אל תשלח</button></div>
+<script>
+const API='https://eferrdjkebswuzevpqdu.supabase.co/functions/v1/loop-outbox';
+const q=new URLSearchParams(location.search),id=q.get('id')||'',s=q.get('s')||'';
+const m=document.getElementById('m'),bar=document.getElementById('bar');
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const url=a=>API+'?a='+a+'&id='+encodeURIComponent(id)+'&s='+encodeURIComponent(s);
+function stLabel(x){return x==='sent'?'<span class="st sent">נשלח</span>':x==='declined'?'<span class="st declined">בוטל</span>':x==='failed'?'<span class="st declined">נכשל</span>':'<span class="st">ממתין לאישור</span>'}
+function render(d,note){
+  // תצוגה בלבד: בלי פיקסל מעקב ובלי קישורי מעקב, כדי שצפייה לא תירשם כפתיחה או כלחיצה של הנמען
+  const safe=String(d.html||'').replace(/<img\b[^>]*\/loop-t\/o\/[^>]*>/gi,'').replace(/href="[^"]*\/loop-t\/(?:c|u)\/[^"]*"/gi,'href="#"');
+  m.innerHTML=(note?'<div class="card"><b>'+esc(note)+'</b></div>':'')+
+   '<div class="card"><div class="k">סטטוס</div><div class="v">'+stLabel(d.status)+'</div>'+
+   '<div class="k" style="margin-top:8px">אל</div><div class="v">'+esc(d.to_name||'')+' &lt;'+esc(d.to_email)+'&gt;</div>'+
+   '<div class="k" style="margin-top:8px">נושא</div><div class="v">'+esc(d.subject)+'</div>'+
+   '<div class="k" style="margin-top:8px">מקור</div><div class="v">'+esc((d.tags||[]).filter(x=>x!=='loop').join(' · '))+'</div></div>'+
+   '<div class="card links"><div class="k">לאן כל כפתור וקישור במייל מוביל</div>'+((d.links||[]).length?(d.links||[]).map(l=>'<div><b>'+esc(l.label||'(בלי טקסט)')+'</b><br><a href="'+(/^https?:/.test(l.url)?esc(l.url):'#')+'" target="_blank" rel="noopener noreferrer">'+esc(l.url)+'</a></div>').join(''):'<div>אין קישורים</div>')+'</div>'+
+   '<iframe id="f" sandbox title="תצוגת המייל"></iframe>';
+  document.getElementById('f').srcdoc=safe;
+  bar.hidden=d.status!=='pending';
+}
+async function act(a){
+  document.getElementById('ok').disabled=document.getElementById('no').disabled=true;
+  try{const r=await fetch(url(a),{method:'POST'});const d=await r.json();render(d,d.note||'');}
+  catch{m.insertAdjacentHTML('afterbegin','<div class="card"><b>אין חיבור, נסה שוב</b></div>');document.getElementById('ok').disabled=document.getElementById('no').disabled=false}
+}
+document.getElementById('ok').onclick=()=>{if(confirm('לשלוח את המייל הזה ללקוח עכשיו?'))act('approve')};
+document.getElementById('no').onclick=()=>{if(confirm('לבטל? המייל לא יישלח'))act('decline')};
+(async()=>{
+  if(!id||!s){m.innerHTML='<div class="msg">קישור לא תקין</div>';return}
+  try{const r=await fetch(url('get'));const d=await r.json();if(d.error){m.innerHTML='<div class="msg">'+esc(d.error)+'</div>';return}render(d,'')}
+  catch{m.innerHTML='<div class="msg">אין חיבור כרגע</div>'}
+})();
+</script></body></html>
